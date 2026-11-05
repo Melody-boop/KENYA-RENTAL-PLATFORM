@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Landlord Portal | KenyaRentals</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    
+    <style>
+        :root {
+            --kr-primary: #059669;
+            --kr-primary-hover: #047857;
+            --kr-dark: #0f172a;
+            --kr-card-bg: #ffffff;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            background-color: #f1f5f9;
+            color: #334155;
+        }
+
+        /* Top Header Navigation */
+        .portal-header {
+            background: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        /* Professional Metric Cards */
+        .stat-card {
+            background: #ffffff;
+            border-radius: 16px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.03);
+            transition: all 0.2s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+        }
+
+        .icon-wrapper {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+        }
+
+        /* Property Card / Management View */
+        .portal-card {
+            background: #ffffff;
+            border-radius: 16px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.03);
+            overflow: hidden;
+        }
+
+        .property-row-img {
+            width: 64px;
+            height: 64px;
+            border-radius: 12px;
+            object-fit: cover;
+            background-color: #f1f5f9;
+        }
+
+        /* Status Badges */
+        .badge-live {
+            background-color: rgba(5, 150, 105, 0.1);
+            color: #059669;
+            border: 1px solid rgba(5, 150, 105, 0.25);
+            font-weight: 600;
+        }
+
+        .badge-pending {
+            background-color: rgba(217, 119, 6, 0.1);
+            color: #d97706;
+            border: 1px solid rgba(217, 119, 6, 0.25);
+            font-weight: 600;
+        }
+
+        /* Table Styling */
+        .portal-table > :not(caption) > * > * {
+            padding: 1.1rem 1.25rem;
+            vertical-align: middle;
+        }
+
+        .btn-kr-primary {
+            background-color: var(--kr-primary);
+            color: #ffffff;
+            font-weight: 600;
+            border-radius: 10px;
+            border: none;
+            transition: background 0.2s ease;
+        }
+
+        .btn-kr-primary:hover {
+            background-color: var(--kr-primary-hover);
+            color: #ffffff;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Header Navigation -->
+<header class="portal-header sticky-top py-3">
+    <div class="container-fluid px-4">
+        <div class="d-flex align-items-center justify-content-between">
+            <!-- Brand & Workspace Title -->
+            <div class="d-flex align-items-center gap-3">
+                <a class="d-flex align-items-center gap-2 text-decoration-none fw-bold text-dark fs-5" href="{% url 'landing' %}">
+                    <div class="rounded-3 bg-success text-white px-2 py-1 fs-6">
+                        <i class="bi bi-building-fill"></i>
+                    </div>
+                    KenyaRentals
+                </a>
+                <span class="text-muted opacity-50">|</span>
+                <span class="badge bg-light text-secondary border rounded-pill px-3 py-1.5 font-monospace small">Landlord Workspace</span>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="d-flex align-items-center gap-2">
+                <a href="{% url 'home' %}" class="btn btn-outline-secondary btn-sm rounded-3">
+                    <i class="bi bi-eye me-1"></i> Public Directory
+                </a>
+                <a href="{% url 'add_property' %}" class="btn btn-kr-primary btn-sm rounded-3 px-3">
+                    <i class="bi bi-plus-lg me-1"></i> Add Property
+                </a>
+
+                <!-- Logout Form -->
+                <form method="POST" action="{% url 'logout' %}" id="navLogoutForm" class="d-none">
+                    {% csrf_token %}
+                </form>
+                <button type="button" 
+                        class="btn btn-outline-danger btn-sm rounded-3 ms-2"
+                        onclick="document.getElementById('navLogoutForm').submit();"
+                        title="Sign Out">
+                    <i class="bi bi-box-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+</header>
+
+<!-- Main Container -->
+<main class="container-fluid px-4 py-4">
+
+    <!-- Welcome & Quick Stats Header -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-4 gap-3">
+        <div>
+            <h3 class="fw-bold text-dark mb-1">Portfolio Dashboard</h3>
+            <p class="text-muted small mb-0">Overview of your property listings and verification statuses across Kenya.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <span class="badge bg-white text-dark border p-2 rounded-3 small">
+                <i class="bi bi-person-circle text-success me-1"></i> Account: {{ request.user.phone_number }}
+            </span>
+        </div>
+    </div>
+
+    <!-- Django Messages -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show border-0 shadow-sm rounded-3 p-3 mb-4" role="alert">
+                <i class="bi bi-info-circle-fill me-2"></i> {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- Professional Executive Metrics -->
+    <div class="row g-3 mb-4">
+        <!-- Total Properties -->
+        <div class="col-12 col-sm-6 col-xl-4">
+            <div class="stat-card p-4 d-flex align-items-center justify-content-between">
+                <div>
+                    <div class="text-muted small fw-semibold text-uppercase tracking-wider">Total Portfolio</div>
+                    <div class="display-6 fw-bold text-dark mt-1">{{ properties|length|default:"0" }}</div>
+                    <div class="small text-muted mt-1"><i class="bi bi-buildings text-primary me-1"></i> Listed units</div>
+                </div>
+                <div class="icon-wrapper bg-primary-subtle text-primary">
+                    <i class="bi bi-building"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Active & Verified -->
+        <div class="col-12 col-sm-6 col-xl-4">
+            <div class="stat-card p-4 d-flex align-items-center justify-content-between">
+                <div>
+                    <div class="text-muted small fw-semibold text-uppercase tracking-wider">Active & Verified</div>
+                    <div class="display-6 fw-bold text-success mt-1">{{ verified_count|default:"0" }}</div>
+                    <div class="small text-success mt-1"><i class="bi bi-check-circle me-1"></i> Live on directory</div>
+                </div>
+                <div class="icon-wrapper bg-success-subtle text-success">
+                    <i class="bi bi-patch-check-fill"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pending Verification -->
+        <div class="col-12 col-sm-6 col-xl-4">
+            <div class="stat-card p-4 d-flex align-items-center justify-content-between">
+                <div>
+                    <div class="text-muted small fw-semibold text-uppercase tracking-wider">Action Required</div>
+                    <div class="display-6 fw-bold text-warning mt-1">{{ pending_count|default:"0" }}</div>
+                    <div class="small text-warning mt-1"><i class="bi bi-clock-history me-1"></i> Awaiting KSh 100 STK fee</div>
+                </div>
+                <div class="icon-wrapper bg-warning-subtle text-warning">
+                    <i class="bi bi-exclamation-triangle-fill"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Property Inventory Section -->
+    <div class="portal-card">
+        <div class="p-4 border-bottom d-flex align-items-center justify-content-between flex-wrap gap-3 bg-white">
+            <div>
+                <h5 class="fw-bold text-dark mb-0">Managed Properties</h5>
+                <p class="text-muted small mb-0">View listing status and initiate direct M-Pesa verification.</p>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <span class="badge bg-light text-dark border px-3 py-2 rounded-pill font-monospace">
+                    {{ properties|length }} Listing(s) Total
+                </span>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table portal-table table-hover mb-0">
+                <thead class="bg-light text-secondary small text-uppercase font-monospace">
+                    <tr>
+                        <th style="min-width: 240px;">Property & Details</th>
+                        <th>Location</th>
+                        <th>Monthly Rent</th>
+                        <th>Status</th>
+                        <th>Date Listed</th>
+                        <th class="text-end">Management Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for property in properties %}
+                        <tr>
+                            <!-- Property Image & Specs -->
+                            <td>
+                                <div class="d-flex align-items-center gap-3">
+                                    {% if property.image %}
+                                        <img src="{{ property.image.url }}" alt="{{ property.title }}" class="property-row-img shadow-sm">
+                                    {% else %}
+                                        <div class="property-row-img d-flex align-items-center justify-content-center text-secondary">
+                                            <i class="bi bi-house-door fs-3"></i>
+                                        </div>
+                                    {% endif %}
+                                    <div>
+                                        <div class="fw-bold text-dark text-truncate" style="max-width: 220px;">{{ property.title }}</div>
+                                        <div class="text-muted small d-flex align-items-center gap-1">
+                                            <i class="bi bi-tag text-success"></i> {{ property.housing_type|default:"Apartment" }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+
+                            <!-- Location -->
+                            <td>
+                                <div class="small fw-semibold text-dark">
+                                    <i class="bi bi-geo-alt text-muted me-1"></i>
+                                    {% if property.town %}{{ property.town.name }}{% else %}Nairobi{% endif %}, 
+                                    {% if property.county %}{{ property.county.name }}{% else %}Kenya{% endif %}
+                                </div>
+                            </td>
+
+                            <!-- Monthly Rent -->
+                            <td>
+                                <div class="fw-bold text-success fs-6">
+                                    KES {{ property.monthly_rent|floatformat:0 }}<span class="text-muted fw-normal small">/mo</span>
+                                </div>
+                            </td>
+
+                            <!-- Verification Status -->
+                            <td>
+                                {% if property.is_verified %}
+                                    <span class="badge badge-live rounded-pill px-3 py-1.5 small">
+                                        <i class="bi bi-check-circle-fill me-1"></i> Live & Verified
+                                    </span>
+                                {% else %}
+                                    <span class="badge badge-pending rounded-pill px-3 py-1.5 small">
+                                        <i class="bi bi-hourglass-split me-1"></i> Pending Payment
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <!-- Date Added -->
+                            <td>
+                                <div class="text-muted small">{{ property.created_at|date:"M d, Y" }}</div>
+                            </td>
+
+                            <!-- Actions -->
+                            <td class="text-end">
+                                <div class="d-flex align-items-center justify-content-end gap-2">
+                                    <a href="{% url 'listing_detail' property.id %}" class="btn btn-sm btn-outline-secondary rounded-3 px-3">
+                                        <i class="bi bi-eye"></i> View
+                                    </a>
+                                    
+                                    {% if not property.is_verified %}
+                                        <button type="button" 
+                                                class="btn btn-sm btn-success rounded-3 px-3 fw-semibold shadow-sm"
+                                                data-bs-toggle="modal" 
+                                                data-bs-target="#mpesaModal" 
+                                                data-property-id="{{ property.id }}"
+                                                data-property-title="{{ property.title }}"
+                                                data-stk-url="{% url 'listing_detail' property.id %}">
+                                            <i class="bi bi-phone-vibrate me-1"></i> Pay KSh 100
+                                        </button>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center py-5 bg-white">
+                                <div class="text-muted py-4">
+                                    <div class="rounded-circle bg-light d-inline-flex p-4 mb-3">
+                                        <i class="bi bi-houses display-6 text-secondary"></i>
+                                    </div>
+                                    <h5 class="fw-bold text-dark mb-1">No Properties Listed Yet</h5>
+                                    <p class="small text-muted mb-3">Start filling your vacant units by creating your first listing.</p>
+                                    <a href="{% url 'add_property' %}" class="btn btn-kr-primary btn-sm px-4 py-2 rounded-3">
+                                        <i class="bi bi-plus-lg me-1"></i> Post First Property
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</main>
+
+<!-- Modern M-Pesa Modal -->
+<div class="modal fade" id="mpesaModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-4">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold text-dark"><i class="bi bi-phone-vibrate text-success me-2"></i>M-Pesa Verification</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <p class="text-muted small">Trigger an instant Safaricom STK Push prompt to publish your property on the KenyaRentals directory.</p>
+                
+                <form method="POST" action="" id="stkForm">
+                    {% csrf_token %}
+                    <input type="hidden" name="property_id" id="modalPropertyId">
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small text-secondary">Selected Unit</label>
+                        <input type="text" id="modalPropertyTitle" class="form-control bg-light border-0 py-2" readonly>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small text-secondary">M-Pesa Phone Number</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-0"><i class="bi bi-telephone text-muted"></i></span>
+                            <input type="tel" name="phone_number" class="form-control border-0 bg-light py-2" placeholder="2547XXXXXXXX" value="{{ request.user.phone_number }}" required>
+                        </div>
+                        <div class="form-text text-muted small ms-1">Format: 2547XXXXXXXX</div>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center p-3 rounded-3 bg-success-subtle text-success mb-4">
+                        <span class="fw-semibold small">One-time Verification Fee</span>
+                        <span class="fs-5 fw-bold">KES 100</span>
+                    </div>
+
+                    <button type="submit" class="btn btn-success w-100 py-3 rounded-3 fw-semibold d-flex align-items-center justify-content-center gap-2 shadow-sm" id="stkSubmitBtn">
+                        <i class="bi bi-send-fill"></i> Send STK Push to Phone
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Bootstrap 5 Bundle JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    // Dynamically bind M-Pesa modal attributes
+    const mpesaModal = document.getElementById('mpesaModal');
+    if (mpesaModal) {
+        mpesaModal.addEventListener('show.bs.modal', function (event) {
+            const button = event.relatedTarget;
+            const propertyId = button.getAttribute('data-property-id');
+            const propertyTitle = button.getAttribute('data-property-title');
+            const stkUrl = button.getAttribute('data-stk-url');
+            
+            document.getElementById('modalPropertyId').value = propertyId;
+            document.getElementById('modalPropertyTitle').value = propertyTitle;
+            if (stkUrl) {
+                document.getElementById('stkForm').action = stkUrl;
+            }
+        });
+    }
+
+    // Interactive button state on STK push click
+    const stkForm = document.getElementById('stkForm');
+    const stkSubmitBtn = document.getElementById('stkSubmitBtn');
+    if (stkForm) {
+        stkForm.addEventListener('submit', function () {
+            stkSubmitBtn.disabled = true;
+            stkSubmitBtn.innerHTML = `
+                <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                <span>Sending Prompt... Check Phone PIN</span>
+            `;
+        });
+    }
+</script>
+
+</body>
+</html>

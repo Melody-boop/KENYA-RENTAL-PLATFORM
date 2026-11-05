@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Browse Verified Homes | KenyaRentals</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    
+    <style>
+        :root {
+            --kr-primary: #059669;
+            --kr-primary-hover: #047857;
+            --kr-dark: #0f172a;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            background-color: #f8fafc;
+            color: #334155;
+        }
+
+        /* Property Card Enhancements */
+        .property-card {
+            background: #ffffff;
+            border-radius: 16px;
+            border: 1px solid #e2e8f0;
+            overflow: hidden;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .property-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 16px 32px rgba(15, 23, 42, 0.08);
+        }
+
+        .property-img-container {
+            position: relative;
+            height: 220px;
+            overflow: hidden;
+            background-color: #f1f5f9;
+        }
+
+        .property-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+
+        .property-card:hover .property-img {
+            transform: scale(1.04);
+        }
+
+        .badge-verified-overlay {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            background: rgba(15, 23, 42, 0.75);
+            backdrop-filter: blur(8px);
+            color: #10b981;
+            font-size: 0.75rem;
+            font-weight: 600;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            border-radius: 30px;
+            padding: 4px 12px;
+        }
+
+        .price-overlay {
+            position: absolute;
+            bottom: 12px;
+            right: 12px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(8px);
+            color: #0f172a;
+            font-weight: 800;
+            border-radius: 10px;
+            padding: 6px 14px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+        }
+
+        /* Filter Toolbar Styling */
+        .filter-bar {
+            background: #ffffff;
+            border-radius: 16px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+        }
+
+        .btn-whatsapp {
+            background-color: #25d366;
+            color: white;
+            font-weight: 600;
+            border-radius: 10px;
+        }
+
+        .btn-whatsapp:hover {
+            background-color: #1eb857;
+            color: white;
+        }
+
+        .btn-kr-primary {
+            background-color: var(--kr-primary);
+            color: white;
+            font-weight: 600;
+            border-radius: 10px;
+        }
+
+        .btn-kr-primary:hover {
+            background-color: var(--kr-primary-hover);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Main Navbar -->
+<nav class="navbar navbar-expand-lg bg-white border-bottom sticky-top py-3">
+    <div class="container">
+        <a class="navbar-brand d-flex align-items-center gap-2 fw-bold text-dark fs-4" href="{% url 'landing' %}">
+            <div class="rounded-3 bg-success text-white px-2 py-1 fs-5">
+                <i class="bi bi-building-fill"></i>
+            </div>
+            KenyaRentals
+        </a>
+
+        <div class="d-flex align-items-center gap-2">
+            {% if user.is_authenticated %}
+                <a href="{% url 'landlord_dashboard' %}" class="btn btn-outline-dark btn-sm rounded-3">
+                    <i class="bi bi-speedometer2 me-1"></i> Dashboard
+                </a>
+            {% else %}
+                <a href="{% url 'login' %}" class="btn btn-outline-secondary btn-sm rounded-3">Landlord Login</a>
+                <a href="{% url 'register' %}" class="btn btn-success btn-sm rounded-3 fw-semibold">List Property</a>
+            {% endif %}
+        </div>
+    </div>
+</nav>
+
+<!-- Page Header & Filter Section -->
+<section class="py-4 bg-light border-bottom">
+    <div class="container">
+        <div class="row align-items-center mb-4">
+            <div class="col-md-7">
+                <h2 class="fw-bold text-dark mb-1">Find Verified Rental Homes</h2>
+                <p class="text-muted small mb-0">Browse vacant apartments and houses listed directly by owners across Kenya.</p>
+            </div>
+            <div class="col-md-5 text-md-end mt-3 mt-md-0">
+                <span class="badge bg-white text-secondary border px-3 py-2 rounded-pill font-monospace small">
+                    <i class="bi bi-check-circle-fill text-success me-1"></i> Direct Landlord Contact
+                </span>
+            </div>
+        </div>
+
+        <!-- Interactive Search & Filter Toolbar -->
+        <div class="filter-bar p-3 p-md-4">
+            <form method="GET" action="{% url 'home' %}" class="row g-2 align-items-center">
+                <!-- Location Query -->
+                <div class="col-12 col-md-4">
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-0"><i class="bi bi-geo-alt text-muted"></i></span>
+                        <input type="text" name="location" class="form-control bg-light border-0 py-2 fs-6" placeholder="Town, County, or Neighborhood..." value="{{ request.GET.location|default:'' }}">
+                    </div>
+                </div>
+
+                <!-- Housing Type -->
+                <div class="col-6 col-md-3">
+                    <select name="housing_type" class="form-select bg-light border-0 py-2 fs-6">
+                        <option value="">All Types</option>
+                        <option value="Single Room" {% if request.GET.housing_type == "Single Room" %}selected{% endif %}>Single Room</option>
+                        <option value="Bedsitter" {% if request.GET.housing_type == "Bedsitter" %}selected{% endif %}>Bedsitter</option>
+                        <option value="1 Bedroom" {% if request.GET.housing_type == "1 Bedroom" %}selected{% endif %}>1 Bedroom</option>
+                        <option value="2 Bedroom" {% if request.GET.housing_type == "2 Bedroom" %}selected{% endif %}>2 Bedroom</option>
+                        <option value="3 Bedroom" {% if request.GET.housing_type == "3 Bedroom" %}selected{% endif %}>3 Bedroom</option>
+                        <option value="Own Compound" {% if request.GET.housing_type == "Own Compound" %}selected{% endif %}>Own Compound</option>
+                    </select>
+                </div>
+
+                <!-- Max Rent -->
+                <div class="col-6 col-md-3">
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-0"><i class="bi bi-cash text-muted"></i></span>
+                        <input type="number" name="max_rent" class="form-control bg-light border-0 py-2 fs-6" placeholder="Max Rent (KSh)" value="{{ request.GET.max_rent|default:'' }}">
+                    </div>
+                </div>
+
+                <!-- Search Button -->
+                <div class="col-12 col-md-2">
+                    <button type="submit" class="btn btn-kr-primary w-100 py-2 d-flex align-items-center justify-content-center gap-1">
+                        <i class="bi bi-search"></i> Search
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+
+<!-- Property Directory Grid -->
+<main class="py-5">
+    <div class="container">
+        
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <span class="text-muted small fw-semibold">Showing {{ houses|length }} verified house(s)</span>
+        </div>
+
+        <div class="row g-4">
+            {% for house in houses %}
+                <div class="col-12 col-md-6 col-lg-4">
+                    <div class="property-card h-100 d-flex flex-column">
+                        
+                        <!-- Image Container with Overlays -->
+                        <div class="property-img-container">
+                            {% if house.image %}
+                                <img src="{{ house.image.url }}" alt="{{ house.title }}" class="property-img">
+                            {% else %}
+                                <div class="w-100 h-100 d-flex align-items-center justify-content-center bg-secondary-subtle text-secondary">
+                                    <i class="bi bi-house-door display-4"></i>
+                                </div>
+                            {% endif %}
+                            
+                            <!-- Verified Overlay Badge -->
+                            <div class="badge-verified-overlay">
+                                <i class="bi bi-shield-check me-1"></i> M-Pesa Verified
+                            </div>
+
+                            <!-- Price Tag Overlay -->
+                            <div class="price-overlay">
+                                KSh {{ house.monthly_rent|floatformat:0 }}<span class="text-muted fs-7 fw-normal">/mo</span>
+                            </div>
+                        </div>
+
+                        <!-- Card Body Details -->
+                        <div class="p-4 d-flex flex-column flex-grow-1">
+                            <div class="mb-2">
+                                <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2.5 py-1 small fw-semibold">
+                                    {{ house.housing_type|default:"Apartment" }}
+                                </span>
+                            </div>
+
+                            <h5 class="fw-bold text-dark mb-1 text-truncate" title="{{ house.title }}">
+                                {{ house.title }}
+                            </h5>
+
+                            <div class="text-muted small mb-3">
+                                <i class="bi bi-geo-alt-fill text-danger me-1"></i>
+                                {% if house.neighborhood %}{{ house.neighborhood.name }}, {% endif %}
+                                {% if house.town %}{{ house.town.name }}{% else %}Nairobi{% endif %}
+                            </div>
+
+                            <p class="text-secondary small line-clamp-2 mb-4 flex-grow-1">
+                                {{ house.description|truncatewords:16|default:"Spacious rental unit available for immediate occupancy." }}
+                            </p>
+
+                            <!-- Direct Landlord Contact Buttons -->
+                            <div class="pt-3 border-top mt-auto">
+                                <div class="row g-2">
+                                    <div class="col-6">
+                                        <a href="tel:{{ house.contact_phone }}" class="btn btn-outline-dark btn-sm w-100 py-2 rounded-3 fw-semibold">
+                                            <i class="bi bi-telephone-fill me-1 text-success"></i> Call Owner
+                                        </a>
+                                    </div>
+                                    <div class="col-6">
+                                        {% if house.whatsapp_phone %}
+                                            <a href="https://wa.me/{{ house.whatsapp_phone }}?text=Hello,%20I%20am%20interested%20in%20your%20property:%20{{ house.title|urlencode }}" target="_blank" class="btn btn-whatsapp btn-sm w-100 py-2 rounded-3">
+                                                <i class="bi bi-whatsapp me-1"></i> WhatsApp
+                                            </a>
+                                        {% else %}
+                                            <a href="{% url 'listing_detail' house.id %}" class="btn btn-kr-primary btn-sm w-100 py-2 rounded-3">
+                                                View Details
+                                            </a>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+
+                    </div>
+                </div>
+            {% empty %}
+                <div class="col-12 text-center py-5">
+                    <div class="bg-white rounded-4 border p-5 max-w-md mx-auto">
+                        <i class="bi bi-search display-3 text-muted mb-3 d-block"></i>
+                        <h4 class="fw-bold text-dark mb-2">No Matching Units Found</h4>
+                        <p class="text-muted small mb-4">Try adjusting your location or rent filter parameters to discover available homes.</p>
+                        <a href="{% url 'home' %}" class="btn btn-outline-secondary rounded-pill px-4">Reset Filters</a>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+    </div>
+</main>
+
+<!-- Footer -->
+<footer class="bg-dark text-white py-4 border-top border-secondary border-opacity-25 mt-5">
+    <div class="container text-center text-md-between d-flex flex-column flex-md-row align-items-center justify-content-between gap-3">
+        <p class="small text-muted mb-0">&copy; 2026 KenyaRentals. Direct Landlord Marketplace.</p>
+        <div class="d-flex gap-3 small">
+            <a href="{% url 'terms_of_service' %}" class="text-muted text-decoration-none">Terms</a>
+            <a href="{% url 'privacy_policy' %}" class="text-muted text-decoration-none">Privacy</a>
+        </div>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

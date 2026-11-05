@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KenyaRentals | Direct Landlord Property Marketplace</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    
+    <style>
+        :root {
+            --kr-primary: #059669;
+            --kr-primary-hover: #047857;
+            --kr-dark: #0f172a;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            color: #334155;
+            scroll-behavior: smooth;
+        }
+
+        /* Hero Section */
+        .hero-section {
+            background: linear-gradient(rgba(15, 23, 42, 0.7), rgba(15, 23, 42, 0.7)), 
+                        url('https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=1920&q=80');
+            background-size: cover;
+            background-position: center;
+            padding: 100px 0;
+        }
+
+        /* Section Cards */
+        .info-card {
+            background: #ffffff;
+            border-radius: 16px;
+            border: 1px solid #f1f5f9;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .info-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+        }
+
+        .icon-box {
+            width: 56px;
+            height: 56px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Navigation Bar -->
+<nav class="navbar navbar-expand-lg bg-white border-bottom sticky-top py-3">
+    <div class="container">
+        <!-- Brand Logo -->
+        <a class="navbar-brand d-flex align-items-center gap-2 fw-bold text-dark fs-4" href="{% url 'landing' %}">
+            <div class="rounded-3 bg-success text-white px-2 py-1 fs-5">
+                <i class="bi bi-building-fill"></i>
+            </div>
+            KenyaRentals
+        </a>
+
+        <!-- Mobile Toggler -->
+        <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#publicNavbar" aria-controls="publicNavbar" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <!-- Informational Nav Links -->
+        <div class="collapse navbar-collapse" id="publicNavbar">
+            <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-lg-4 fw-medium text-secondary">
+                <li class="nav-item">
+                    <a class="nav-link text-dark" href="#how-it-works">How It Works</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link text-dark" href="#pricing">Pricing & Fees</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link text-dark" href="#about">About Us</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link text-dark" href="#support">Support & FAQ</a>
+                </li>
+            </ul>
+
+            <!-- Single Primary Action for Visitors -->
+            <a href="{% url 'home' %}" class="btn btn-success fw-semibold px-4 py-2 rounded-3">
+                Browse Vacant Units
+            </a>
+        </div>
+    </div>
+</nav>
+
+<!-- Hero Section -->
+<section class="hero-section text-white text-center">
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-50 rounded-pill px-3 py-2 mb-3 fw-semibold">
+                    Direct Landlord-to-Tenant Marketplace
+                </span>
+                <h1 class="display-4 fw-bold mb-3">Find or List Rental Houses Across Kenya</h1>
+                <p class="lead text-light mb-4 opacity-90">No middleman fees, no agent markups. Connect directly with verified property owners and tenants.</p>
+                <div class="d-flex flex-column flex-sm-row justify-content-center gap-3">
+                    <a href="{% url 'home' %}" class="btn btn-success btn-lg px-4 py-3 rounded-3 fw-semibold">
+                        <i class="bi bi-search me-2"></i>Browse Homes
+                    </a>
+                    <a href="{% url 'register' %}" class="btn btn-outline-light btn-lg px-4 py-3 rounded-3 fw-semibold">
+                        <i class="bi bi-plus-circle me-2"></i>List Your Property
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works Section -->
+<section id="how-it-works" class="py-5 bg-light">
+    <div class="container py-4">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold text-dark mb-2">How It Works</h2>
+            <p class="text-muted">Simple, transparent, and built for both landlords and tenants.</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="info-card p-4 text-center h-100">
+                    <div class="icon-box bg-success-subtle text-success mx-auto mb-3">
+                        <i class="bi bi-building-add"></i>
+                    </div>
+                    <h5 class="fw-bold text-dark">1. Post Property Details</h5>
+                    <p class="text-muted small mb-0">Landlords fill out housing specs, rent amount, county location, images, and contact numbers.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="info-card p-4 text-center h-100">
+                    <div class="icon-box bg-primary-subtle text-primary mx-auto mb-3">
+                        <i class="bi bi-phone-vibrate"></i>
+                    </div>
+                    <h5 class="fw-bold text-dark">2. Instant M-Pesa Verification</h5>
+                    <p class="text-muted small mb-0">Pay a transparent KSh 100 verification fee via instant M-Pesa STK push to verify the listing.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="info-card p-4 text-center h-100">
+                    <div class="icon-box bg-warning-subtle text-warning mx-auto mb-3">
+                        <i class="bi bi-chat-left-text"></i>
+                    </div>
+                    <h5 class="fw-bold text-dark">3. Direct Contact</h5>
+                    <p class="text-muted small mb-0">Tenants browse verified houses and reach out directly to landlords via Phone or WhatsApp.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Pricing & Fees Section -->
+<section id="pricing" class="py-5">
+    <div class="container py-4">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold text-dark mb-2">Transparent Pricing</h2>
+            <p class="text-muted">No subscriptions, no hidden retainers, no agent cuts.</p>
+        </div>
+        <div class="row justify-content-center">
+            <div class="col-lg-5">
+                <div class="info-card p-5 text-center border-success border-2 position-relative">
+                    <span class="badge bg-success text-white position-absolute top-0 start-50 translate-middle rounded-pill px-3 py-2 fw-semibold">
+                        Pay Per Listing
+                    </span>
+                    <h3 class="fw-bold text-dark mt-2 mb-1">Listing Verification</h3>
+                    <div class="display-3 fw-bold text-success my-3">KSh 100</div>
+                    <p class="text-muted small mb-4">One-time fee per posted property unit until filled.</p>
+                    <ul class="list-unstyled text-start mb-4 space-y-2 text-secondary small">
+                        <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Instant M-Pesa STK Push payment</li>
+                        <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Direct WhatsApp & phone contact links</li>
+                        <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>High visibility on tenant search directory</li>
+                        <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Zero commission on tenant rent payments</li>
+                    </ul>
+                    <a href="{% url 'register' %}" class="btn btn-success w-100 py-3 rounded-3 fw-semibold">Get Started Now</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- About Us Section -->
+<section id="about" class="py-5 bg-light">
+    <div class="container py-4">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <h2 class="fw-bold text-dark mb-3">About KenyaRentals</h2>
+                <p class="text-muted">KenyaRentals was created to solve the friction of finding housing and tenant placement across Kenyan towns and cities. By replacing unreliable brokers with a direct, automated platform, property owners can list vacant units effortlessly while house hunters find verified homes transparently.</p>
+                <div class="row g-3 mt-2">
+                    <div class="col-6">
+                        <div class="p-3 bg-white rounded-3 border">
+                            <h4 class="fw-bold text-success mb-1">Direct</h4>
+                            <p class="text-muted small mb-0">No middleman fees</p>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="p-3 bg-white rounded-3 border">
+                            <h4 class="fw-bold text-success mb-1">Verified</h4>
+                            <p class="text-muted small mb-0">Automated M-Pesa check</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <img src="https://images.unsplash.com/photo-1582407947304-fd86f028f716?auto=format&fit=crop&w=1000&q=80" alt="Rental property" class="img-fluid rounded-4 shadow-sm">
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Support & FAQ Section -->
+<section id="support" class="py-5">
+    <div class="container py-4">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold text-dark mb-2">Support & FAQ</h2>
+            <p class="text-muted">Common questions about listing and finding property on KenyaRentals.</p>
+        </div>
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="accordion accordion-flush" id="faqAccordion">
+                    <div class="accordion-item border rounded-3 mb-3">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button fw-semibold rounded-3 collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq1">
+                                How long does it take for a listing to go live after paying?
+                            </button>
+                        </h2>
+                        <div id="faq1" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body text-muted small">
+                                Verification happens automatically within seconds after entering your M-Pesa PIN for the STK prompt. Once confirmed by Safaricom, your listing turns "Verified & Live" on the browse page.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="accordion-item border rounded-3 mb-3">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button fw-semibold rounded-3 collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq2">
+                                Are there any additional fees for tenants?
+                            </button>
+                        </h2>
+                        <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body text-muted small">
+                                None at all! Browsing homes and connecting directly with property landlords is 100% free for tenants.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="accordion-item border rounded-3 mb-3">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button fw-semibold rounded-3 collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq3">
+                                Need direct technical help or platform support?
+                            </button>
+                        </h2>
+                        <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body text-muted small">
+                                Reach out to our customer care desk at <a href="mailto:support@kenyarentals.co.ke" class="text-success fw-semibold">support@kenyarentals.co.ke</a> or call 0700 000 000.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Footer -->
+<footer class="bg-dark text-white py-4 border-top border-secondary border-opacity-25">
+    <div class="container text-center text-md-between d-flex flex-column flex-md-row align-items-center justify-content-between gap-3">
+        <p class="small text-muted mb-0">&copy; 2026 KenyaRentals. All rights reserved.</p>
+        <div class="d-flex gap-3 small">
+            <a href="#how-it-works" class="text-muted text-decoration-none">How It Works</a>
+            <a href="#pricing" class="text-muted text-decoration-none">Pricing</a>
+            <a href="#support" class="text-muted text-decoration-none">Support</a>
+        </div>
+    </div>
+</footer>
+
+<!-- Bootstrap 5 JS Bundle -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

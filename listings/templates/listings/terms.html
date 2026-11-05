@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Terms of Service | KenyaRentals</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style>
+        body { font-family: system-ui, -apple-system, sans-serif; background-color: #f8fafc; color: #334155; }
+    </style>
+</head>
+<body class="py-5">
+
+<div class="container" style="max-width: 800px;">
+    <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white">
+        
+        <div class="d-flex align-items-center gap-2 mb-4">
+            <div class="rounded-3 bg-success text-white px-2 py-1 fs-5">
+                <i class="bi bi-building-fill"></i>
+            </div>
+            <h3 class="fw-bold text-dark mb-0">KenyaRentals</h3>
+        </div>
+
+        <h2 class="fw-bold text-dark mb-1">Terms of Service</h2>
+        <p class="text-muted small mb-4">Effective Date: November 2026</p>
+        <hr class="mb-4">
+
+        <h5 class="fw-bold text-dark">1. Platform Scope & Purpose</h5>
+        <p class="text-secondary small leading-relaxed">
+            KenyaRentals operates exclusively as a direct listing marketplace connecting property owners/landlords with potential tenants across Kenya. KenyaRentals does not manage properties, hold security deposits, collect monthly tenant rent payments, or act as an intermediary broker in tenancy agreements.
+        </p>
+
+        <h5 class="fw-bold text-dark mt-4">2. Listing Verification & M-Pesa Fees</h5>
+        <p class="text-secondary small leading-relaxed">
+            Landlords agree to pay a one-time verification fee of KSh 100 per posted property listing. Verification processing is executed automatically upon confirmed Safaricom M-Pesa STK Push response. This fee is non-refundable once the property is successfully verified and published to the public search directory.
+        </p>
+
+        <h5 class="fw-bold text-dark mt-4">3. Landlord Representations & Truthfulness</h5>
+        <p class="text-secondary small leading-relaxed">
+            By submitting a listing, landlords warrant that all uploaded details—including monthly rent prices, location parameters (County, Town, Neighborhood), amenities, images, and contact numbers—are accurate and truthful. Fraudulent listings, deceptive images, or bait-and-switch pricing will result in immediate listing deletion and permanent account suspension.
+        </p>
+
+        <h5 class="fw-bold text-dark mt-4">4. Limitation of Liability</h5>
+        <p class="text-secondary small leading-relaxed">
+            KenyaRentals is not liable for disputes arising between landlords and tenants, lease agreement breaches, property damages, or unverified off-platform monetary transactions.
+        </p>
+
+        <div class="mt-5 pt-3 border-top d-flex justify-content-between align-items-center">
+            <a href="{% url 'landing' %}" class="btn btn-outline-secondary btn-sm rounded-pill px-4">
+                <i class="bi bi-arrow-left me-1"></i> Back to Landing Page
+            </a>
+            <span class="text-muted small">&copy; 2026 KenyaRentals</span>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
