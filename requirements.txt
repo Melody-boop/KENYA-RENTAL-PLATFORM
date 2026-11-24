@@ -8,3 +8,4 @@ django-storages
 requests
 python-dotenv
 Pillow
+django-allauth
