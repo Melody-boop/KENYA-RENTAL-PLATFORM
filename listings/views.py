@@ -878,6 +878,7 @@ def profile_edit_view(request):
             return redirect('profile_edit')
 
     return render(request, 'listings/profile_edit.html', {
+        'form': profile_form,
         'profile_form': profile_form,
         'password_form': password_form,
     })
