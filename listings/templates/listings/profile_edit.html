@@ -1,3 +1,4 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,61 +7,91 @@
     <title>Edit Profile | KenyaRentals</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        body { background-color: #f8fafc; font-family: system-ui, sans-serif; }
+        body { background-color: #F7F9F8; }
+        .settings-wrap { max-width: 1040px; }
+        .settings-heading { align-items: flex-end; display: flex; justify-content: space-between; margin-bottom: 1.5rem; }
+        .settings-kicker { color: #078F62; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+        .settings-title { color: #17352f; font-size: 1.8rem; font-weight: 700; margin: 0.35rem 0; }
+        .settings-subtitle { color: #687571; font-size: 0.9rem; margin: 0; }
+        .settings-section { background: #fff; border: 1px solid #dce5e1; border-radius: 8px; box-shadow: 0 2px 8px rgba(22,46,37,0.04); margin-bottom: 1rem; padding: 1.35rem; }
+        .settings-section-head { align-items: flex-start; border-bottom: 1px solid #edf1ef; display: flex; gap: 0.8rem; margin-bottom: 1.15rem; padding-bottom: 1rem; }
+        .settings-icon { align-items: center; background: #e8f5ef; border-radius: 8px; color: #078F62; display: inline-flex; flex: 0 0 auto; height: 38px; justify-content: center; width: 38px; }
+        .settings-section h2 { color: #20352d; font-size: 1rem; font-weight: 700; margin: 0 0 0.25rem; }
+        .settings-section-head p { color: #75817c; font-size: 0.8rem; margin: 0; }
+        .account-value { background: #f7faf8; border: 1px solid #e6ece9; border-radius: 7px; color: #3e4b45; min-height: 43px; padding: 0.65rem 0.8rem; }
+        .profile-form-grid { display: grid; gap: 1rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .profile-form-grid .full-row { grid-column: 1 / -1; }
+        @media (max-width: 575.98px) { .settings-wrap { padding-inline: 1rem; } .settings-heading { align-items: flex-start; flex-direction: column; gap: 0.8rem; } .settings-title { font-size: 1.5rem; } .settings-section { padding: 1rem; } .profile-form-grid { grid-template-columns: 1fr; } .profile-form-grid .full-row { grid-column: auto; } }
     </style>
+    <link href="{% static 'css/styles.css' %}" rel="stylesheet">
 </head>
 <body>
 
-<nav class="navbar navbar-light bg-white border-bottom py-3">
-    <div class="container px-4">
+<nav class="navbar kr-navbar sticky-top py-3">
+    <div class="container">
         <a class="navbar-brand fw-bold text-dark d-flex align-items-center gap-2" href="{% url 'landlord_dashboard' %}">
-            <i class="bi bi-arrow-left"></i> Back to Dashboard
+            <span class="kr-brand-logo"><i class="bi bi-building-fill"></i></span> KenyaRentals
         </a>
+        <a href="{% url 'landlord_dashboard' %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i> Dashboard</a>
     </div>
 </nav>
 
-<div class="container py-5">
-    <div class="row justify-content-center">
-        <div class="col-12 col-md-6 col-lg-5">
-            <div class="bg-white p-4 rounded-4 shadow-sm border">
-                <h3 class="fw-bold text-dark mb-1">Landlord Profile</h3>
-                <p class="text-muted small mb-4">Update your contact details so prospective tenants can reach you easily.</p>
+<main class="container settings-wrap py-4 py-lg-5">
+    <header class="settings-heading">
+        <div><span class="settings-kicker">Account</span><h1 class="settings-title">Profile & Settings</h1><p class="settings-subtitle">Manage your account identity, contact details, and password.</p></div>
+        <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2"><i class="bi bi-shield-check me-1"></i>Landlord account</span>
+    </header>
 
-                {% if messages %}
-                    {% for message in messages %}
-                        <div class="alert alert-success alert-dismissible fade show small" role="alert">
-                            {{ message }}
-                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                        </div>
-                    {% endfor %}
-                {% endif %}
-
-                <form method="POST">
-                    {% csrf_token %}
-                    
-                    <div class="mb-3">
-                        <label class="form-label small fw-semibold text-muted">Username</label>
-                        {{ form.username }}
-                    </div>
-                    
-                    <div class="mb-3">
-                        <label class="form-label small fw-semibold text-muted">Email Address</label>
-                        {{ form.email }}
-                    </div>
-                    
-                    <div class="mb-4">
-                        <label class="form-label small fw-semibold text-muted">Phone Number (for Calls & WhatsApp)</label>
-                        {{ form.phone_number }}
-                        <div class="form-text small text-muted">Format: 2547XXXXXXXX</div>
-                    </div>
-
-                    <button type="submit" class="btn btn-success w-100 py-2.5 fw-semibold">Save Changes</button>
-                </form>
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
             </div>
+        {% endfor %}
+    {% endif %}
+
+    <section class="settings-section">
+        <div class="settings-section-head"><span class="settings-icon"><i class="bi bi-person-vcard" aria-hidden="true"></i></span><div><h2>Account information</h2><p>Your KenyaRentals account identity and role.</p></div></div>
+        <div class="profile-form-grid">
+            <div><label class="form-label">Account type</label><div class="account-value">Landlord</div></div>
+            <div><label class="form-label">Member since</label><div class="account-value">{{ request.user.date_joined|date:'F Y' }}</div></div>
+            <div class="full-row"><label class="form-label">Account ID</label><div class="account-value text-break">{{ request.user.pk }}</div></div>
         </div>
-    </div>
-</div>
+    </section>
+
+    <section class="settings-section">
+        <div class="settings-section-head"><span class="settings-icon"><i class="bi bi-telephone" aria-hidden="true"></i></span><div><h2>Profile & displayed contact details</h2><p>These details identify your account and help tenants reach you on your listings.</p></div></div>
+        <form method="post" novalidate>
+            {% csrf_token %}<input type="hidden" name="form_type" value="profile">
+            {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+            <div class="profile-form-grid">
+                <div><label class="form-label" for="{{ form.full_name.id_for_label }}">Full name</label>{{ form.full_name }}{% for error in form.full_name.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}</div>
+                <div><label class="form-label" for="{{ form.email.id_for_label }}">Email address</label>{{ form.email }}{% for error in form.email.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}</div>
+                <div><label class="form-label" for="{{ form.phone_number.id_for_label }}">Phone number</label>{{ form.phone_number }}<div class="form-text">Use country code format, for example 254712345678.</div>{% for error in form.phone_number.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}</div>
+            </div>
+            <div class="mt-4"><button type="submit" class="btn btn-kr-primary"><i class="bi bi-check-lg me-1"></i> Save profile</button></div>
+        </form>
+    </section>
+
+    <section class="settings-section">
+        <div class="settings-section-head"><span class="settings-icon"><i class="bi bi-lock" aria-hidden="true"></i></span><div><h2>Change password</h2><p>Confirm your current password before choosing a new one.</p></div></div>
+        <form method="post" novalidate>
+            {% csrf_token %}<input type="hidden" name="form_type" value="password">
+            {% if password_form.non_field_errors %}<div class="alert alert-danger">{{ password_form.non_field_errors }}</div>{% endif %}
+            <div class="profile-form-grid">
+                {% for field in password_form %}
+                    <div{% if field.name == 'old_password' %} class="full-row"{% endif %}>
+                        <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}
+                        {% for error in field.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                    </div>
+                {% endfor %}
+            </div>
+            <div class="mt-4"><button type="submit" class="btn btn-outline-kr"><i class="bi bi-key me-1"></i> Update password</button></div>
+        </form>
+    </section>
+</main>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 </body>

@@ -1,163 +1,327 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Post a Rental Listing - KenyaRentals</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <title>Post New Property | KenyaRentals</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    
+    <style>
+        :root {
+            --kr-primary: #059669;
+            --kr-primary-hover: #047857;
+            --kr-dark: #0f172a;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            background-color: #f8fafc;
+            color: #334155;
+            overflow-x: clip;
+        }
+
+        .form-card {
+            background: #ffffff;
+            border-radius: 20px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 10px 30px rgba(15, 23, 42, 0.04);
+        }
+
+        .form-control, .form-select {
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            padding: 0.75rem 1rem;
+            border-radius: 10px;
+        }
+
+        .form-control:focus, .form-select:focus {
+            background-color: #ffffff;
+            border-color: var(--kr-primary);
+            box-shadow: 0 0 0 4px rgba(5, 150, 105, 0.1);
+        }
+
+        .form-label {
+            font-weight: 600;
+            font-size: 0.875rem;
+            color: #475569;
+            margin-bottom: 0.5rem;
+        }
+
+        .btn-kr-primary {
+            background-color: var(--kr-primary);
+            color: #ffffff;
+            font-weight: 600;
+            border-radius: 12px;
+            padding: 0.85rem 1.5rem;
+            border: none;
+            transition: background 0.2s ease;
+        }
+
+        .btn-kr-primary:hover {
+            background-color: var(--kr-primary-hover);
+            color: #ffffff;
+        }
+
+        .property-form-wrap { max-width: 820px; }
+        .property-form-section { background: #fff; border: 1px solid #dce5e1; border-radius: 8px; margin-bottom: 1rem; padding: 1.1rem; }
+        .section-heading { align-items: flex-start; display: flex; gap: 0.8rem; margin-bottom: 1.2rem; }
+        .section-number { align-items: center; background: #e7f4ee; border-radius: 8px; color: #056b4b; display: inline-flex; flex: 0 0 auto; font-size: 0.82rem; font-weight: 700; height: 34px; justify-content: center; width: 34px; }
+        .section-heading h2 { font-size: 1rem; margin: 0 0 0.25rem; }
+        .section-heading p { color: #718078; font-size: 0.8rem; margin: 0; }
+        .amenity-grid { display: grid; gap: 0.55rem; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); }
+        .amenity-option { align-items: center; background: #fafcfb; border: 1px solid #e4ebe7; border-radius: 7px; cursor: pointer; display: flex; font-size: 0.8rem; gap: 0.5rem; min-height: 42px; padding: 0.5rem 0.65rem; }
+        .amenity-option:has(input:checked) { background: #edf7f2; border-color: #9dcdb8; }
+        .amenity-option input { accent-color: #078f62; margin: 0; }
+        .review-list { display: grid; gap: 0.65rem; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+        .review-item { border-bottom: 1px solid #edf1ef; padding: 0.45rem 0; }
+        .review-item dt { color: #74817b; font-size: 0.72rem; font-weight: 600; }
+        .review-item dd { color: #20352d; font-size: 0.86rem; margin: 0.15rem 0 0; overflow-wrap: anywhere; }
+        .review-confirm { align-items: flex-start; background: #f5faf7; border: 1px solid #dcece3; border-radius: 7px; display: flex; gap: 0.65rem; margin-top: 1rem; padding: 0.85rem; }
+        .review-confirm input { accent-color: #078f62; margin-top: 0.22rem; }
+        .photo-help { background: #f6f9f7; border: 1px dashed #cbd9d1; border-radius: 7px; color: #687770; font-size: 0.8rem; padding: 0.8rem; }
+        @media (max-width: 575.98px) { .property-form-section { padding: 0.9rem; } .amenity-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .review-list { grid-template-columns: 1fr; } }
+    </style>
+    <link href="{% static 'css/styles.css' %}" rel="stylesheet">
 </head>
-<body class="bg-light">
-    <!-- Navbar -->
-    <nav class="navbar navbar-dark bg-success shadow-sm">
-        <div class="container">
-            <a class="navbar-brand fw-bold" href="{% url 'home' %}">🇰🇪 KenyaRentals</a>
-            <a href="{% url 'home' %}" class="btn btn-outline-light btn-sm">Back to Home</a>
-        </div>
-    </nav>
+<body>
 
-    <div class="container my-5">
-        <div class="row justify-content-center">
-            <div class="col-md-8">
-                <div class="card shadow-sm border-0">
-                    <div class="card-body p-4">
-                        <h3 class="card-title fw-bold mb-4 text-success">Post a New Rental Property</h3>
-
-                        <form method="POST" enctype = "multipart/form-data" class="needs-validation" novalidate>
-                            {% csrf_token %}
-
-                            {% if form.errors %}
-                                <div class="alert alert-danger">
-                                    <strong>Please fix the errors below:</strong>
-                                    {{ form.errors }}
-                                </div>
-                            {% endif %}
-
-                            <!-- County Selection -->
-                            <div class="mb-3">
-                                <label for="id_county" class="form-label fw-semibold">County</label>
-                                {{ form.county }}
-                            </div>
-
-                            <!-- Town Selection -->
-                            <div class="mb-3">
-                                <label for="id_town" class="form-label fw-semibold">Town / City</label>
-                                {{ form.town }}
-                            </div>
-
-                            <!-- Neighborhood Selection -->
-                            <div class="mb-3">
-                                <label for="id_neighborhood" class="form-label fw-semibold">Neighborhood</label>
-                                {{ form.neighborhood }}
-                            </div>
-
-                            <div class="mb-3">
-                                <label for="{{ form.title.id_for_label }}" class="form-label fw-semibold">Listing Title</label>
-                                {{ form.title }}
-                            </div>
-
-                            <div class="row">
-                                <div class="col-md-6 mb-3">
-                                    <label for="{{ form.housing_type.id_for_label }}" class="form-label fw-semibold">Housing Type</label>
-                                    {{ form.housing_type }}
-                                </div>
-                                <div class="col-md-6 mb-3">
-                                    <label for="{{ form.monthly_rent.id_for_label }}" class="form-label fw-semibold">Monthly Rent (KSh)</label>
-                                    {{ form.monthly_rent }}
-                                </div>
-                            </div>
-
-                            <div class="mb-3">
-                                <label for="{{ form.description.id_for_label }}" class="form-label fw-semibold">Description & Amenities</label>
-                                {{ form.description }}
-                            </div>
-
-                            <div class="row">
-                                <div class="col-md-6 mb-3">
-                                    <label for="{{ form.contact_phone.id_for_label }}" class="form-label fw-semibold">Contact Phone Number</label>
-                                    {{ form.contact_phone }}
-                                </div>
-                                <div class="col-md-6 mb-3">
-                                    <label for="{{ form.whatsapp_phone.id_for_label }}" class="form-label fw-semibold">WhatsApp Number (Optional)</label>
-                                    {{ form.whatsapp_phone }}
-                                </div>
-                            </div>
-                            <div class="mb-3">
-    <label for="{{ form.image.id_for_label }}" class="form-label fw-semibold">Property Image</label>
-    {{ form.image }}
-    {% if form.image.errors %}
-        <div class="text-danger small">{{ form.image.errors }}</div>
-    {% endif %}
-</div>
-<!-- Property Image -->
-<div class="mb-3">
-    <label for="{{ form.image.id_for_label }}" class="form-label fw-semibold">Property Image</label>
-    {{ form.image }}
-    {% if form.image.errors %}
-        <div class="text-danger small">{{ form.image.errors }}</div>
-    {% endif %}
-</div>
-
-<!-- Property Video Tour -->
-<div class="mb-3">
-    <label for="{{ form.video.id_for_label }}" class="form-label fw-semibold">Property Video Tour (Optional)</label>
-    {{ form.video }}
-    <div class="form-text text-muted">Upload a short walkthrough video (MP4/WebM format).</div>
-    {% if form.video.errors %}
-        <div class="text-danger small">{{ form.video.errors }}</div>
-    {% endif %}
-</div>
-
-                            <button type="submit" class="btn btn-success w-100 py-2 fw-bold mt-3">Post Property & Proceed to Payment</button>
-                        </form>
-                    </div>
-                </div>
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg bg-white border-bottom sticky-top py-3">
+    <div class="container">
+        <a class="navbar-brand d-flex align-items-center gap-2 fw-bold text-dark fs-4" href="{% url 'landing' %}">
+            <div class="rounded-3 bg-success text-white px-2 py-1 fs-5">
+                <i class="bi bi-building-fill"></i>
             </div>
+            KenyaRentals
+        </a>
+
+        <div class="d-flex align-items-center gap-2">
+            <a href="{% url 'landlord_dashboard' %}" class="btn btn-outline-secondary btn-sm rounded-3">
+                <i class="bi bi-arrow-left me-1"></i> Dashboard
+            </a>
         </div>
     </div>
+</nav>
 
-    <!-- AJAX Dynamic Dropdowns JavaScript -->
-    <script>
-        document.getElementById('id_county').addEventListener('change', function () {
-            const countyId = this.value;
-            const townSelect = document.getElementById('id_town');
-            const neighborhoodSelect = document.getElementById('id_neighborhood');
+<main class="container py-4 py-lg-5 property-form-wrap">
+    <div class="mb-4">
+        <span class="badge bg-success-subtle text-success border px-3 py-2 mb-2"><i class="bi bi-plus-circle me-1"></i>New property</span>
+        <h1 class="h2 fw-bold text-dark mb-1">Add a property</h1>
+        <p class="text-muted mb-0">Share useful details so tenants can understand the home before getting in touch.</p>
+    </div>
+    {% if messages %}{% for message in messages %}<div class="alert alert-{{ message.tags }}" role="alert">{{ message }}</div>{% endfor %}{% endif %}
+    <form method="post" enctype="multipart/form-data" id="propertyForm" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+        {% for field in form.hidden_fields %}{{ field }}{% endfor %}
 
-            townSelect.innerHTML = '<option value="">---------</option>';
-            neighborhoodSelect.innerHTML = '<option value="">---------</option>';
+        <div class="property-form-fields">
+            <section class="property-form-section" data-form-section>
+                <div class="section-heading"><span class="section-number">01</span><div><h2>Basic information</h2><p>Give the listing a clear title and describe the home.</p></div></div>
+                <div class="mb-3"><label class="form-label" for="{{ form.title.id_for_label }}">Property title <span class="text-danger">*</span></label>{{ form.title }}{% for error in form.title.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}</div>
+                <div class="row g-3 mb-3">
+                    <div class="col-12 col-md-6"><label class="form-label" for="{{ form.housing_type.id_for_label }}">Property type <span class="text-danger">*</span></label>{{ form.housing_type }}{% for error in form.housing_type.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}</div>
+                    <div class="col-12 col-md-6"><label class="form-label" for="{{ form.monthly_rent.id_for_label }}">Monthly rent (KSh) <span class="text-danger">*</span></label><div class="input-group"><span class="input-group-text">KES</span>{{ form.monthly_rent }}</div>{% for error in form.monthly_rent.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}</div>
+                </div>
+                <div><label class="form-label" for="{{ form.description.id_for_label }}">Detailed property description <span class="text-danger">*</span></label>{{ form.description }}<div class="form-text">Describe layout, finishes, natural light, access, and other useful details.</div>{% for error in form.description.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}</div>
+            </section>
 
-            if (countyId) {
-                fetch(`/ajax/load-towns/?county_id=${countyId}`)
-                    .then(response => response.json())
-                    .then(data => {
-                        data.forEach(town => {
-                            const option = document.createElement('option');
-                            option.value = town.id;
-                            option.textContent = town.name;
-                            townSelect.appendChild(option);
-                        });
-                    });
-            }
-        });
+            <section class="property-form-section" data-form-section>
+                <div class="section-heading"><span class="section-number">02</span><div><h2>Location</h2><p>Help tenants find the property and understand the surrounding area.</p></div></div>
+                <div class="row g-3">
+                    <div class="col-12 col-md-4"><label class="form-label" for="id_county">County <span class="text-danger">*</span></label>{{ form.county }}{% for error in form.county.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}</div>
+                    <div class="col-12 col-md-4"><label class="form-label" for="id_town">Town <span class="text-danger">*</span></label>{{ form.town }}{% for error in form.town.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}</div>
+                    <div class="col-12 col-md-4"><label class="form-label" for="id_neighborhood">Estate or neighbourhood <span class="text-danger">*</span></label>{{ form.neighborhood }}{% for error in form.neighborhood.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}</div>
+                    <div class="col-12 col-md-6"><label class="form-label" for="{{ form.street_building.id_for_label }}">Street or building name <span class="text-muted fw-normal">(optional)</span></label>{{ form.street_building }}{% for error in form.street_building.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}</div>
+                    <div class="col-12 col-md-6"><label class="form-label" for="{{ form.nearby_landmark.id_for_label }}">Nearby landmark <span class="text-muted fw-normal">(optional)</span></label>{{ form.nearby_landmark }}{% for error in form.nearby_landmark.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}</div>
+                    <div class="col-12"><label class="form-label" for="{{ form.directions.id_for_label }}">Additional directions <span class="text-muted fw-normal">(optional)</span></label>{{ form.directions }}{% for error in form.directions.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}</div>
+                </div>
+            </section>
 
-        document.getElementById('id_town').addEventListener('change', function () {
-            const townId = this.value;
-            const neighborhoodSelect = document.getElementById('id_neighborhood');
+            <section class="property-form-section" data-form-section>
+                <div class="section-heading"><span class="section-number">03</span><div><h2>Property specifications</h2><p>These details are optional when you don’t know them.</p></div></div>
+                <div class="row g-3">
+                    <div class="col-6 col-md-3"><label class="form-label" for="{{ form.bedrooms.id_for_label }}">Bedrooms</label>{{ form.bedrooms }}{% for error in form.bedrooms.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}</div>
+                    <div class="col-6 col-md-3"><label class="form-label" for="{{ form.bathrooms.id_for_label }}">Bathrooms</label>{{ form.bathrooms }}{% for error in form.bathrooms.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}</div>
+                    <div class="col-6 col-md-3"><label class="form-label" for="{{ form.toilets.id_for_label }}">Toilets</label>{{ form.toilets }}{% for error in form.toilets.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}</div>
+                    <div class="col-6 col-md-3"><label class="form-label" for="{{ form.furnishing_status.id_for_label }}">Furnishing</label>{{ form.furnishing_status }}{% for error in form.furnishing_status.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}</div>
+                    <div class="col-6 col-md-4"><label class="form-label" for="{{ form.floor_number.id_for_label }}">Floor number</label>{{ form.floor_number }}{% for error in form.floor_number.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}</div>
+                    <div class="col-6 col-md-4"><label class="form-label" for="{{ form.size_sqm.id_for_label }}">Size (m²)</label>{{ form.size_sqm }}{% for error in form.size_sqm.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}</div>
+                    <div class="col-12 col-md-4 d-flex align-items-end"><div class="form-check mb-2">{{ form.parking_available }}<label class="form-check-label ms-1" for="{{ form.parking_available.id_for_label }}">Parking available</label></div></div>
+                </div>
+            </section>
 
-            neighborhoodSelect.innerHTML = '<option value="">---------</option>';
+            <section class="property-form-section" data-form-section>
+                <div class="section-heading"><span class="section-number">04</span><div><h2>Utilities and amenities</h2><p>Select everything tenants can expect at the property.</p></div></div>
+                <div class="amenity-grid">
+                    {% for choice in form.amenities %}<label class="amenity-option">{{ choice.tag }}<span>{{ choice.choice_label }}</span></label>{% endfor %}
+                </div>
+                {% for error in form.amenities.errors %}<div class="text-danger small mt-2">{{ error }}</div>{% endfor %}
+            </section>
 
-            if (townId) {
-                fetch(`/ajax/load-neighborhoods/?town_id=${townId}`)
-                    .then(response => response.json())
-                    .then(data => {
-                        data.forEach(neigh => {
-                            const option = document.createElement('option');
-                            option.value = neigh.id;
-                            option.textContent = neigh.name;
-                            neighborhoodSelect.appendChild(option);
-                        });
-                    });
-            }
-        });
-    </script>
+            <section class="property-form-section" data-form-section>
+                <div class="section-heading"><span class="section-number">05</span><div><h2>Rental conditions</h2><p>Share availability and requirements that matter to prospective tenants.</p></div></div>
+                <div class="row g-3">
+                    <div class="col-12 col-md-6"><label class="form-label" for="{{ form.security_deposit.id_for_label }}">Security deposit (KSh) <span class="text-muted fw-normal">(optional)</span></label>{{ form.security_deposit }}{% for error in form.security_deposit.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}</div>
+                    <div class="col-12 col-md-6"><label class="form-label" for="{{ form.availability_option.id_for_label }}">Availability</label>{{ form.availability_option }}{% for error in form.availability_option.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}</div>
+                    <div class="col-12 col-md-6" id="availabilityDateWrap"><label class="form-label" for="{{ form.available_from.id_for_label }}">Available from</label>{{ form.available_from }}{% for error in form.available_from.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}</div>
+                    <div class="col-12 col-md-6"><label class="form-label" for="{{ form.minimum_rental_months.id_for_label }}">Minimum rental period (months) <span class="text-muted fw-normal">(optional)</span></label>{{ form.minimum_rental_months }}{% for error in form.minimum_rental_months.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}</div>
+                    <div class="col-12"><label class="form-label" for="{{ form.rental_requirements.id_for_label }}">Additional rental requirements <span class="text-muted fw-normal">(optional)</span></label>{{ form.rental_requirements }}{% for error in form.rental_requirements.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}</div>
+                    <div class="col-12"><label class="form-label" for="{{ form.viewing_instructions.id_for_label }}">Viewing instructions <span class="text-muted fw-normal">(optional)</span></label>{{ form.viewing_instructions }}{% for error in form.viewing_instructions.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}</div>
+                    <div class="col-12 col-md-6"><label class="form-label" for="{{ form.contact_phone.id_for_label }}">Contact phone <span class="text-danger">*</span></label>{{ form.contact_phone }}{% for error in form.contact_phone.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}</div>
+                    <div class="col-12 col-md-6"><label class="form-label" for="{{ form.whatsapp_phone.id_for_label }}">WhatsApp phone <span class="text-muted fw-normal">(optional)</span></label>{{ form.whatsapp_phone }}{% for error in form.whatsapp_phone.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}</div>
+                </div>
+            </section>
+
+            <section class="property-form-section" data-form-section>
+                <div class="section-heading"><span class="section-number">06</span><div><h2>Photographs</h2><p>Add a cover image and select multiple additional property photos.</p></div></div>
+                <div class="row g-3">
+                    <div class="col-12 col-md-6"><label class="form-label" for="{{ form.image.id_for_label }}">Cover photograph <span class="text-muted fw-normal">(optional)</span></label>{{ form.image }}<div class="form-text">Used as the main image in property search.</div>{% for error in form.image.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}</div>
+                    <div class="col-12 col-md-6"><label class="form-label" for="{{ form.photos.id_for_label }}">Additional photographs <span class="text-muted fw-normal">(optional, up to 10)</span></label>{{ form.photos }}<div class="form-text">Select several images at once.</div>{% for error in form.photos.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}</div>
+                    <div class="col-12"><div class="photo-help"><i class="bi bi-lightbulb me-1"></i> Clear, well-lit photos help tenants understand the rooms and finishes. Images are optional.</div></div>
+                    <div class="col-12"><label class="form-label" for="{{ form.video.id_for_label }}">Video walkthrough <span class="text-muted fw-normal">(optional)</span></label>{{ form.video }}{% for error in form.video.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}</div>
+                </div>
+            </section>
+
+            <section class="property-form-section d-none" id="propertyReview">
+                <div class="section-heading"><span class="section-number"><i class="bi bi-check2"></i></span><div><h2>07 Review</h2><p>Check the information below before publishing your property.</p></div></div>
+                <dl class="review-list" id="reviewSummary"></dl>
+                <label class="review-confirm"><input id="reviewConfirmed" type="checkbox"><span class="small">I have reviewed these details and confirm they accurately describe this property.</span></label>
+                <div class="d-flex flex-column flex-sm-row gap-2 mt-3">
+                    <button type="submit" id="finalSubmit" class="btn btn-kr-primary" disabled><i class="bi bi-check-lg me-1"></i> Submit property</button>
+                    <button type="button" id="editDetails" class="btn btn-outline-secondary">Back to edit</button>
+                </div>
+            </section>
+        </div>
+
+        <div class="property-review-start d-flex flex-column flex-sm-row gap-2 mb-5">
+            <button type="button" id="reviewListing" class="btn btn-kr-primary"><i class="bi bi-eye me-1"></i> Review property</button>
+            <a href="{% url 'landlord_dashboard' %}" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+</main>
+
+<script>
+    const form = document.getElementById('propertyForm');
+    const countySelect = document.getElementById('id_county');
+    const townSelect = document.getElementById('id_town');
+    const neighborhoodSelect = document.getElementById('id_neighborhood');
+    const availabilitySelect = document.getElementById('id_availability_option');
+    const availabilityDate = document.getElementById('id_available_from');
+    const availabilityDateWrap = document.getElementById('availabilityDateWrap');
+    const reviewStart = document.querySelector('.property-review-start');
+    const reviewSection = document.getElementById('propertyReview');
+    const reviewSummary = document.getElementById('reviewSummary');
+    const confirmCheckbox = document.getElementById('reviewConfirmed');
+    const finalSubmit = document.getElementById('finalSubmit');
+
+    function replaceOptions(select, placeholder, items) {
+        select.replaceChildren(new Option(placeholder, ''));
+        items.forEach(item => select.add(new Option(item.name, item.id)));
+        select.disabled = false;
+    }
+
+    countySelect?.addEventListener('change', async () => {
+        replaceOptions(townSelect, 'Loading towns...', []);
+        townSelect.disabled = true;
+        replaceOptions(neighborhoodSelect, 'Select a town first', []);
+        neighborhoodSelect.disabled = true;
+        if (!countySelect.value) {
+            replaceOptions(townSelect, 'Choose a county first', []);
+            townSelect.disabled = true;
+            return;
+        }
+        const response = await fetch(`{% url 'ajax_load_towns' %}?county_id=${encodeURIComponent(countySelect.value)}`);
+        if (response.ok) replaceOptions(townSelect, 'Choose a town', await response.json());
+    });
+
+    townSelect?.addEventListener('change', async () => {
+        replaceOptions(neighborhoodSelect, 'Loading neighbourhoods...', []);
+        neighborhoodSelect.disabled = true;
+        if (!townSelect.value) {
+            replaceOptions(neighborhoodSelect, 'Choose a town first', []);
+            neighborhoodSelect.disabled = true;
+            return;
+        }
+        const response = await fetch(`{% url 'ajax_load_neighborhoods' %}?town_id=${encodeURIComponent(townSelect.value)}`);
+        if (response.ok) replaceOptions(neighborhoodSelect, 'Choose a neighbourhood', await response.json());
+    });
+
+    function syncAvailabilityDate() {
+        const dateRequired = availabilitySelect.value === 'FROM_DATE';
+        availabilityDateWrap.classList.toggle('d-none', !dateRequired);
+        availabilityDate.required = dateRequired;
+        if (!dateRequired) availabilityDate.value = '';
+    }
+    availabilitySelect?.addEventListener('change', syncAvailabilityDate);
+    syncAvailabilityDate();
+
+    const reviewFields = [
+        ['id_title', 'Property title'], ['id_housing_type', 'Property type'],
+        ['id_monthly_rent', 'Monthly rent'], ['id_description', 'Description'],
+        ['id_county', 'County'], ['id_town', 'Town'], ['id_neighborhood', 'Neighbourhood'],
+        ['id_street_building', 'Street or building'], ['id_nearby_landmark', 'Nearby landmark'],
+        ['id_directions', 'Directions'], ['id_bedrooms', 'Bedrooms'], ['id_bathrooms', 'Bathrooms'],
+        ['id_toilets', 'Toilets'], ['id_furnishing_status', 'Furnishing'], ['id_floor_number', 'Floor'],
+        ['id_size_sqm', 'Size (m2)'], ['id_security_deposit', 'Security deposit'],
+        ['id_availability_option', 'Availability'], ['id_available_from', 'Available from'],
+        ['id_minimum_rental_months', 'Minimum rental period (months)'],
+        ['id_rental_requirements', 'Rental requirements'], ['id_viewing_instructions', 'Viewing instructions'],
+        ['id_contact_phone', 'Contact phone'], ['id_whatsapp_phone', 'WhatsApp phone']
+    ];
+
+    function displayValue(element) {
+        if (!element) return '';
+        if (element.type === 'checkbox') return element.checked ? 'Yes' : 'No';
+        if (element.tagName === 'SELECT') return element.selectedOptions[0]?.text || '';
+        return element.value.trim();
+    }
+
+    function appendReviewItem(label, value) {
+        if (!value) return;
+        const wrapper = document.createElement('div');
+        wrapper.className = 'review-item';
+        const term = document.createElement('dt');
+        const description = document.createElement('dd');
+        term.textContent = label;
+        description.textContent = value;
+        wrapper.append(term, description);
+        reviewSummary.append(wrapper);
+    }
+
+    document.getElementById('reviewListing').addEventListener('click', () => {
+        syncAvailabilityDate();
+        if (!form.reportValidity()) return;
+        reviewSummary.replaceChildren();
+        reviewFields.forEach(([id, label]) => appendReviewItem(label, displayValue(document.getElementById(id))));
+        const selectedAmenities = [...form.querySelectorAll('input[name="amenities"]:checked')]
+            .map(input => input.closest('label')?.innerText.trim()).filter(Boolean);
+        appendReviewItem('Utilities and amenities', selectedAmenities.join(', '));
+        const coverPhoto = document.getElementById('id_image').files[0]?.name;
+        const additionalPhotos = document.getElementById('id_photos').files;
+        appendReviewItem('Photographs', [coverPhoto, ...[...additionalPhotos].map(file => file.name)].filter(Boolean).join(', ') || 'No photos selected');
+        document.querySelectorAll('[data-form-section]').forEach(section => section.classList.add('d-none'));
+        reviewSection.classList.remove('d-none');
+        reviewStart.classList.add('d-none');
+        reviewSection.scrollIntoView({behavior: 'smooth', block: 'start'});
+    });
+
+    document.getElementById('editDetails').addEventListener('click', () => {
+        reviewSection.classList.add('d-none');
+        document.querySelectorAll('[data-form-section]').forEach(section => section.classList.remove('d-none'));
+        reviewStart.classList.remove('d-none');
+        document.querySelector('[data-form-section]').scrollIntoView({behavior: 'smooth', block: 'start'});
+    });
+
+    confirmCheckbox.addEventListener('change', () => {
+        finalSubmit.disabled = !confirmCheckbox.checked;
+    });
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

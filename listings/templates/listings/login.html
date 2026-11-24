@@ -1,3 +1,5 @@
+{% load socialaccount %}
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -48,7 +50,62 @@
             background-color: #ffffff;
             color: #059669;
         }
+
+        .auth-divider {
+            align-items: center;
+            display: flex;
+            gap: 0.75rem;
+            margin: 1.25rem 0;
+        }
+
+        .auth-divider::before,
+        .auth-divider::after {
+            border-top: 1px solid #e4e7ec;
+            content: "";
+            flex: 1;
+        }
+
+        .auth-divider span {
+            color: #98a2b3;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .google-auth-button {
+            align-items: center;
+            background: #ffffff;
+            border: 1px solid #d0d5dd;
+            border-radius: 10px;
+            box-shadow: 0 1px 2px rgba(16, 24, 40, 0.08);
+            color: #202124;
+            display: flex;
+            font-size: 0.95rem;
+            font-weight: 600;
+            justify-content: center;
+            min-height: 52px;
+            text-decoration: none;
+            transition: background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .google-auth-button:hover {
+            background: #f9fafb;
+            border-color: #98a2b3;
+            box-shadow: 0 3px 8px rgba(16, 24, 40, 0.12);
+            color: #202124;
+        }
+
+        .google-auth-button:focus-visible {
+            outline: 3px solid rgba(66, 133, 244, 0.28);
+            outline-offset: 2px;
+        }
+
+        .google-auth-icon {
+            color: #ea4335;
+            font-size: 1.05rem;
+            margin-right: 0.75rem;
+        }
     </style>
+    <link href="{% static 'css/styles.css' %}" rel="stylesheet">
 </head>
 <body>
 
@@ -132,6 +189,11 @@
                             Sign In to Dashboard
                         </button>
                     </form>
+
+                    <div class="auth-divider" aria-hidden="true"><span>OR</span></div>
+                    <a href="{% provider_login_url 'google' %}" class="google-auth-button w-100">
+                        <i class="bi bi-google google-auth-icon" aria-hidden="true"></i>Continue with Google
+                    </a>
 
                     <div class="text-center mt-4 pt-3 border-top">
                         <p class="small text-muted mb-0">

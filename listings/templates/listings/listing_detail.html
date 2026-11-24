@@ -1,95 +1,338 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ listing.title }} | KenyaRentals</title>
+    <title>{{ house.title }} | KenyaRentals</title>
+    <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
-    <style>
-        body { background-color: #f8fafc; font-family: system-ui, sans-serif; }
-        .detail-img { height: 400px; object-fit: cover; border-radius: 16px; background-color: #e2e8f0; }
-    </style>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Custom Design System Styles -->
+    <link href="{% static 'css/styles.css' %}" rel="stylesheet">
 </head>
 <body>
 
-<nav class="navbar navbar-light bg-white border-bottom py-3">
-    <div class="container px-4">
-        <a class="navbar-brand fw-bold text-dark d-flex align-items-center gap-2" href="{% url 'home' %}">
-            <i class="bi bi-arrow-left"></i> Back to Listings
+<!-- Navigation Bar -->
+<nav class="navbar navbar-expand-lg kr-navbar sticky-top py-3">
+    <div class="container">
+        <a class="navbar-brand d-flex align-items-center gap-2 text-decoration-none" href="{% url 'landing' %}">
+            <div class="kr-brand-logo">
+                <i class="bi bi-building-fill"></i>
+            </div>
+            <span class="fw-bold fs-4 text-dark tracking-tight">KenyaRentals</span>
         </a>
+        <div class="d-flex align-items-center gap-2">
+            <a href="{% url 'home' %}" class="btn btn-outline-secondary btn-sm rounded-3">
+                <i class="bi bi-arrow-left me-1"></i> Back to Properties
+            </a>
+        </div>
     </div>
 </nav>
 
-<div class="container py-5">
-    <div class="row g-5">
-        <!-- Left Column: Images & Overview -->
-        <div class="col-12 col-lg-8">
-            {% if listing.main_image %}
-                <img src="{{ listing.main_image.url }}" alt="{{ listing.title }}" class="detail-img w-100 shadow-sm mb-4">
-            {% else %}
-                <div class="detail-img w-100 d-flex align-items-center justify-content-center text-muted shadow-sm mb-4">
-                    <i class="bi bi-building display-3"></i>
-                </div>
-            {% endif %}
-
-            <div class="bg-white p-4 rounded-4 shadow-sm border mb-4">
-                <div class="d-flex justify-content-between align-items-start mb-3">
-                    <div>
-                        <h2 class="fw-bold text-dark mb-1">{{ listing.title }}</h2>
-                        <p class="text-muted small mb-0"><i class="bi bi-geo-alt text-danger me-1"></i> {% if listing.town %}{{ listing.town.name }}{% else %}Kenya{% endif %}</p>
-                    </div>
-                    <span class="fs-4 fw-bold text-success">KSh {{ listing.price|floatformat:0 }}<span class="small text-muted fw-normal"> /mo</span></span>
-                </div>
-                <hr class="text-muted opacity-25">
-                <h5 class="fw-bold text-dark mb-3">Property Description</h5>
-                <p class="text-secondary lh-lg">{{ listing.description|default:"No description provided." }}</p>
+<main class="container py-5">
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show border-0 shadow-sm rounded-3 mb-4" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
             </div>
-        </div>
+        {% endfor %}
+    {% endif %}
 
-        <!-- Right Column: Landlord Contact & Video Tour -->
-        <div class="col-12 col-lg-4">
-            <div class="bg-white p-4 rounded-4 shadow-sm border sticky-top" style="top: 90px;">
-                <h5 class="fw-bold text-dark mb-3">Interested in this home?</h5>
-                <p class="text-muted small mb-4">Contact the verified landlord or schedule a video walk-through tour.</p>
-                
-                <div class="d-grid gap-3">
-                    <a href="tel:{{ listing.landlord.phone_number }}" class="btn btn-success py-2.5 fw-semibold d-flex align-items-center justify-content-center gap-2">
-                        <i class="bi bi-telephone-fill"></i> Call Landlord
-                    </a>
+    <div class="row g-5">
+        <!-- Main Property Content -->
+        <div class="col-12 col-lg-8">
+            <!-- Property Header & Status -->
+            <div class="mb-4">
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                    <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-1 fw-semibold">
+                        {{ house.housing_type }}
+                    </span>
+                    {% if house.is_verified %}
+                        <span class="badge-verified bg-white">
+                            <i class="bi bi-check-circle-fill text-success me-1"></i> Verified Listing
+                        </span>
+                    {% else %}
+                        <span class="badge bg-warning-subtle text-warning border border-warning-subtle rounded-pill px-3 py-1 fw-semibold">
+                            <i class="bi bi-clock me-1"></i> Pending Verification
+                        </span>
+                    {% endif %}
+                </div>
+                <h1 class="fw-bold text-dark mb-2">{{ house.title }}</h1>
+                <p class="text-secondary mb-0">
+                    <i class="bi bi-geo-alt text-danger me-1"></i>
+                    {% if house.neighborhood %}{{ house.neighborhood.name }}, {% endif %}
+                    {% if house.town %}{{ house.town.name }}, {% endif %}
+                    {% if house.town.county %}{{ house.town.county.name }} County{% endif %}
+                </p>
+            </div>
+
+            <!-- Hero Image Gallery Container -->
+            <!-- Image Carousel Gallery -->
+            <div class="kr-property-card mb-4 shadow-sm overflow-hidden">
+                <div id="propertyCarousel" class="carousel slide" data-bs-ride="carousel">
                     
-                    {% if listing.video_tour %}
-                        <button type="button" class="btn btn-outline-dark py-2.5 fw-semibold d-flex align-items-center justify-content-center gap-2" data-bs-toggle="modal" data-bs-target="#videoModal">
-                            <i class="bi bi-play-circle-fill text-danger"></i> Watch Video Tour
+                    <!-- Carousel Indicators (if multiple images exist) -->
+                    {% if house.photos.all %}
+                        <div class="carousel-indicators">
+                            {% if house.image %}
+                                <button type="button" data-bs-target="#propertyCarousel" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
+                            {% endif %}
+                            {% for img in house.photos.all %}
+                                <button type="button" data-bs-target="#propertyCarousel" data-bs-slide-to="{{ forloop.counter }}" aria-label="Slide {{ forloop.counter|add:1 }}"></button>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    <!-- Carousel Inner Images -->
+                    <div class="carousel-inner" style="height: 420px; background-color: #17212B;">
+                        {% if house.image %}
+                            <div class="carousel-item active h-100">
+                                <img src="{{ house.image.url }}" class="d-block w-100 h-100 object-fit-cover" alt="{{ house.title }}">
+                            </div>
+                        {% endif %}
+
+                        {% for img in house.photos.all %}
+                            <div class="carousel-item {% if not house.image and forloop.first %}active{% endif %} h-100">
+                                <img src="{{ img.image.url }}" class="d-block w-100 h-100 object-fit-cover" alt="{{ house.title }}">
+                            </div>
+                        {% empty %}
+                            {% if not house.image %}
+                                <div class="carousel-item active h-100 d-flex align-items-center justify-content-center text-muted">
+                                    <i class="bi bi-image fs-1"></i>
+                                </div>
+                            {% endif %}
+                            {% endfor %}
+                    </div>
+                
+
+                    <!-- Carousel Controls -->
+                    {% if house.photos.all or house.image %}
+                        <button class="carousel-control-prev" type="button" data-bs-target="#propertyCarousel" data-bs-slide="prev">
+                            <span class="carousel-control-prev-icon bg-dark rounded-circle p-3 bg-opacity-50" aria-hidden="true"></span>
+                            <span class="visually-hidden">Previous</span>
+                        </button>
+                        <button class="carousel-control-next" type="button" data-bs-target="#propertyCarousel" data-bs-slide="next">
+                            <span class="carousel-control-next-icon bg-dark rounded-circle p-3 bg-opacity-50" aria-hidden="true"></span>
+                            <span class="visually-hidden">Next</span>
                         </button>
                     {% endif %}
                 </div>
             </div>
+
+            {% if house.video %}
+                <!-- Video Walkthrough -->
+                <div class="kr-property-card p-4 mb-4">
+                    <h5 class="fw-bold text-dark mb-3"><i class="bi bi-play-circle text-success me-2"></i>Video Walkthrough</h5>
+                    <div class="ratio ratio-16x9 rounded-3 overflow-hidden bg-dark">
+                        <video controls class="w-100 h-100">
+                            <source src="{{ house.video.url }}" type="video/mp4">
+                            Your browser does not support the video tag.
+                        </video>
+                    </div>
+                </div>
+            {% endif %}
+
+            <!-- Description & Amenities -->
+            <div class="kr-property-card p-4 mb-4">
+                <h4 class="fw-bold text-dark mb-3">About This Property</h4>
+                <p class="text-secondary mb-4" style="white-space: pre-line; line-height: 1.7;">
+                    {{ house.description }}
+                </p>
+
+                <h5 class="fw-bold text-dark mb-3">Key Details & Amenities</h5>
+                <div class="row g-3">
+                    <div class="col-6 col-md-4">
+                        <div class="p-3 rounded-3 bg-light border">
+                            <span class="text-muted small d-block mb-1">Monthly Rent</span>
+                            <span class="fw-bold text-success fs-5">KSh {{ house.monthly_rent|floatformat:0 }}</span>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-4">
+                        <div class="p-3 rounded-3 bg-light border">
+                            <span class="text-muted small d-block mb-1">Property Type</span>
+                            <span class="fw-bold text-dark">{{ house.get_housing_type_display }}</span>
+                        </div>
+                    </div>
+                    {% if house.bedrooms != None %}<div class="col-6 col-md-4"><div class="p-3 rounded-3 bg-light border"><span class="text-muted small d-block mb-1">Bedrooms</span><span class="fw-bold text-dark">{{ house.bedrooms }}</span></div></div>{% endif %}
+                    {% if house.bathrooms != None %}<div class="col-6 col-md-4"><div class="p-3 rounded-3 bg-light border"><span class="text-muted small d-block mb-1">Bathrooms</span><span class="fw-bold text-dark">{{ house.bathrooms }}</span></div></div>{% endif %}
+                    {% if house.toilets != None %}<div class="col-6 col-md-4"><div class="p-3 rounded-3 bg-light border"><span class="text-muted small d-block mb-1">Toilets</span><span class="fw-bold text-dark">{{ house.toilets }}</span></div></div>{% endif %}
+                    {% if house.furnishing_status %}<div class="col-6 col-md-4"><div class="p-3 rounded-3 bg-light border"><span class="text-muted small d-block mb-1">Furnishing</span><span class="fw-bold text-dark">{{ house.get_furnishing_status_display }}</span></div></div>{% endif %}
+                    {% if house.floor_number != None %}<div class="col-6 col-md-4"><div class="p-3 rounded-3 bg-light border"><span class="text-muted small d-block mb-1">Floor</span><span class="fw-bold text-dark">{{ house.floor_number }}</span></div></div>{% endif %}
+                    {% if house.size_sqm %}<div class="col-6 col-md-4"><div class="p-3 rounded-3 bg-light border"><span class="text-muted small d-block mb-1">Size</span><span class="fw-bold text-dark">{{ house.size_sqm }} m²</span></div></div>{% endif %}
+                    {% if house.parking_available %}<div class="col-6 col-md-4"><div class="p-3 rounded-3 bg-light border"><span class="text-muted small d-block mb-1">Parking</span><span class="fw-bold text-dark">Available</span></div></div>{% endif %}
+                    <div class="col-6 col-md-4">
+                        <div class="p-3 rounded-3 bg-light border">
+                            <span class="text-muted small d-block mb-1">Listed On</span>
+                            <span class="fw-bold text-dark">{{ house.created_at|date:"M d, Y" }}</span>
+                        </div>
+                    </div>
+                </div>
+                {% if house.amenity_labels %}
+                    <h5 class="fw-bold text-dark mt-4 mb-3">Utilities & Amenities</h5>
+                    <div class="d-flex flex-wrap gap-2">{% for amenity in house.amenity_labels %}<span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2">{{ amenity }}</span>{% endfor %}</div>
+                {% endif %}
+                {% if house.street_building or house.nearby_landmark or house.directions %}
+                    <h5 class="fw-bold text-dark mt-4 mb-2">Finding the property</h5>
+                    {% if house.street_building %}<p class="small mb-1"><strong>Street/building:</strong> {{ house.street_building }}</p>{% endif %}
+                    {% if house.nearby_landmark %}<p class="small mb-1"><strong>Nearby landmark:</strong> {{ house.nearby_landmark }}</p>{% endif %}
+                    {% if house.directions %}<p class="text-secondary small mb-0" style="white-space: pre-line;">{{ house.directions }}</p>{% endif %}
+                {% endif %}
+                {% if house.security_deposit or house.minimum_rental_months or house.rental_requirements or house.viewing_instructions or house.availability_option == 'FROM_DATE' %}
+                    <h5 class="fw-bold text-dark mt-4 mb-2">Rental Conditions</h5>
+                    {% if house.security_deposit != None %}<p class="small mb-1"><strong>Security deposit:</strong> KSh {{ house.security_deposit|floatformat:2 }}</p>{% endif %}
+                    {% if house.minimum_rental_months %}<p class="small mb-1"><strong>Minimum term:</strong> {{ house.minimum_rental_months }} months</p>{% endif %}
+                    {% if house.availability_option == 'FROM_DATE' and house.available_from %}<p class="small mb-1"><strong>Available from:</strong> {{ house.available_from|date:'M j, Y' }}</p>{% endif %}
+                    {% if house.rental_requirements %}<p class="text-secondary small mb-1" style="white-space: pre-line;"><strong>Requirements:</strong> {{ house.rental_requirements }}</p>{% endif %}
+                    {% if house.viewing_instructions %}<p class="text-secondary small mb-0" style="white-space: pre-line;"><strong>Viewing:</strong> {{ house.viewing_instructions }}</p>{% endif %}
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Sidebar: Pricing & Contact / Landlord Actions -->
+        <div class="col-12 col-lg-4">
+            <div class="sticky-top" style="top: 90px;">
+                
+                <!-- Price & Contact Card -->
+                <!-- Price & Contact Card -->
+                <div class="kr-property-card p-4 mb-4 shadow-sm">
+                    <div class="d-flex align-items-baseline justify-content-between mb-4 pb-3 border-bottom">
+                        <div>
+                            <span class="text-muted small">Monthly Rent</span>
+                            <h3 class="fw-bold text-success mb-0">KSh {{ house.monthly_rent|floatformat:0 }}</h3>
+                        </div>
+                        <span class="badge bg-success-subtle text-success px-2.5 py-1 rounded-pill">Vacant</span>
+                    </div>
+
+                    {% if request.user.is_authenticated and request.user.is_tenant %}
+                        <!-- Contact details are available to tenant accounts only. -->
+                        <div class="d-flex align-items-center gap-3 mb-4">
+                            <div class="rounded-circle bg-light border d-flex align-items-center justify-content-center text-success fw-bold fs-5" style="width: 50px; height: 50px;">
+                                {{ house.landlord.first_name|default:house.landlord.phone_number|slice:":1"|upper }}
+                            </div>
+                            <div>
+                                <span class="text-muted small d-block">Listed By</span>
+                                <h6 class="fw-bold text-dark mb-0">{{ house.landlord.first_name|default:house.landlord.phone_number }}</h6>
+                            </div>
+                        </div>
+
+                        {% if house.contact_phone %}
+                            <a href="tel:{{ house.contact_phone }}" class="btn btn-kr-primary w-100 mb-3 py-2.5 d-flex align-items-center justify-content-center gap-2">
+                                <i class="bi bi-telephone-fill"></i> Call Landlord
+                            </a>
+                        {% endif %}
+
+                        {% if house.whatsapp_phone %}
+                            <a href="https://wa.me/{{ house.whatsapp_phone }}" target="_blank" class="btn btn-outline-success w-100 py-2.5 d-flex align-items-center justify-content-center gap-2 fw-semibold">
+                                <i class="bi bi-whatsapp"></i> Chat on WhatsApp
+                            </a>
+                        {% endif %}
+                    {% elif not request.user.is_authenticated %}
+                        <!-- Tenant enquiry prompt is shown to visitors, not landlord accounts. -->
+                        <div class="text-center py-3 bg-light rounded-3 p-3 mb-3 border">
+                            <div class="text-success mb-2 fs-3"><i class="bi bi-lock-fill"></i></div>
+                            <h6 class="fw-bold text-dark mb-1">Interested in this property?</h6>
+                            <p class="text-muted small mb-3">Sign in or create a tenant account to view the landlord’s details and contact them directly.</p>
+                            <a href="{% url 'tenant_login' %}?next={{ request.path|urlencode }}" class="btn btn-kr-primary w-100 mb-2 py-2 fw-bold">
+                                Tenant Sign In
+                            </a>
+                            <a href="{% url 'tenant_register' %}?next={{ request.path|urlencode }}" class="btn btn-outline-dark w-100 py-2 small">
+                                Create Tenant Account
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Landlord Verification Management Panel (If Owner) -->
+                {% if is_owner %}
+                    <div class="kr-property-card p-4 border-success-subtle bg-success-subtle bg-opacity-10">
+                        <h5 class="fw-bold text-dark mb-2"><i class="bi bi-shield-lock text-success me-2"></i>Landlord Control</h5>
+                        
+                        {% if house.is_verified %}
+                            <div class="alert alert-success border-0 small mb-0 py-2">
+                                <i class="bi bi-check-circle-fill me-1"></i>
+                                {% if house.status == 'OCCUPIED' %}Marked as taken and hidden from public search.{% else %}Verified and available in public search.{% endif %}
+                            </div>
+                            <form method="post" action="{% url 'update_listing_status' house.pk %}" class="mt-3">
+                                {% csrf_token %}
+                                {% if house.status == 'OCCUPIED' %}
+                                    <input type="hidden" name="status" value="ACTIVE">
+                                    <button type="submit" class="btn btn-outline-success w-100">Mark available again</button>
+                                {% else %}
+                                    <input type="hidden" name="status" value="OCCUPIED">
+                                    <button type="submit" class="btn btn-outline-secondary w-100">Mark property as taken</button>
+                                {% endif %}
+                            </form>
+                        {% else %}
+                            <p class="text-secondary small mb-3">A one-time <strong>KSh 100 listing publication fee</strong> applies to this property. This is not rent collection.</p>
+                            <a class="btn btn-kr-primary w-100 py-2" href="{% url 'listing_payment' house.pk %}"><i class="bi bi-receipt me-1"></i> Review listing fee & payment</a>
+                        {% endif %}
+                        <form method="post" action="{% url 'delete_listing' house.pk %}" class="mt-3" onsubmit="return confirm('Permanently delete this property listing?');">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-outline-danger w-100">
+                                <i class="bi bi-trash me-1" aria-hidden="true"></i> Delete property
+                            </button>
+                        </form>
+                    </div>
+                {% endif %}
+
+            </div>
         </div>
     </div>
-</div>
-
-
-<!-- Video Tour Modal -->
-{% if listing.video_tour %}
-<div class="modal fade" id="videoModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-lg">
-        <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden bg-dark">
-            <div class="modal-header border-0 pb-0">
-                <h5 class="modal-title text-white fw-bold">Video Walkthrough</h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body p-4 text-center">
-                <video controls class="w-100 rounded-3 shadow" style="max-height: 450px;">
-                    <source src="{{ listing.video_tour.url }}" type="video/mp4">
-                    Your browser does not support the video tag.
-                </video>
-            </div>
-        </div>
-    </div>
-</div>
-{% endif %}
+</main>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+{% if latest_payment %}
+<script>
+    (() => {
+        const statusBox = document.getElementById('mpesa-payment-status');
+        const retryButton = document.getElementById('retry-mpesa-push');
+        const statusUrl = statusBox?.dataset.statusUrl;
+        if (!statusBox || !statusUrl) return;
+        const startedAt = Date.now();
+
+        const messages = {
+            pending: ['alert-secondary', 'Waiting for M-Pesa. Enter your PIN on your phone if the prompt appears.'],
+            completed: ['alert-success', 'Payment confirmed. Your listing is verified.'],
+            cancelled: ['alert-warning', 'You cancelled the M-Pesa request. You can try again.'],
+            timeout: ['alert-warning', 'The prompt timed out or your phone was unreachable. You can try again.'],
+            failed: ['alert-danger', 'M-Pesa could not complete the request. You can try again.']
+        };
+
+        const poll = async () => {
+            try {
+                const response = await fetch(statusUrl, { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+                if (!response.ok) return;
+                const payment = await response.json();
+                const [alertClass, fallbackMessage] = messages[payment.status] || messages.pending;
+                statusBox.className = `alert ${alertClass} small mt-3 mb-2`;
+                const isDelayed = payment.status === 'pending' && Date.now() - startedAt >= 30000;
+                statusBox.textContent = isDelayed
+                    ? 'Still waiting for M-Pesa. The prompt may be delayed; you can keep waiting or submit the confirmation SMS below.'
+                    : payment.result_desc || fallbackMessage;
+
+                if (payment.status === 'pending') {
+                    window.setTimeout(poll, 4000);
+                } else if (payment.status !== 'completed') {
+                    retryButton?.classList.remove('d-none');
+                }
+            } catch (error) {
+                window.setTimeout(poll, 8000);
+            }
+        };
+
+        retryButton?.addEventListener('click', () => {
+            statusBox.closest('.kr-property-card')?.querySelector('form')?.requestSubmit();
+        });
+        if (statusBox.dataset.currentStatus === 'pending') {
+            window.setTimeout(poll, 3000);
+        }
+    })();
+</script>
+{% endif %}
 </body>
 </html>

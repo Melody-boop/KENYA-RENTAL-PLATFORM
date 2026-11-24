@@ -1,12 +1,19 @@
 import uuid
+from decimal import Decimal
+from django.core.exceptions import ValidationError
+from django.core.validators import MinValueValidator
 from django.db import models
+from django.conf import settings
 from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, PermissionsMixin
 
 
 class UserManager(BaseUserManager):
-    def create_user(self, phone_number, password=None, **extra_fields):
-        if not phone_number:
-            raise ValueError('The Phone Number field must be set')
+    def create_user(self, phone_number=None, password=None, **extra_fields):
+        email = extra_fields.get('email')
+        if not phone_number and not email:
+            raise ValueError('A phone number or email address must be set')
+        if email:
+            extra_fields['email'] = self.normalize_email(email).lower()
         user = self.model(phone_number=phone_number, **extra_fields)
         user.set_password(password)
         user.save(using=self._db)
@@ -27,7 +34,8 @@ class UserManager(BaseUserManager):
 
 class User(AbstractBaseUser, PermissionsMixin):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    phone_number = models.CharField(max_length=15, unique=True)
+    phone_number = models.CharField(max_length=15, unique=True, blank=True, null=True)
+    email = models.EmailField(max_length=254, unique=True, blank=True, null=True)
     first_name = models.CharField(max_length=30, blank=True)
     last_name = models.CharField(max_length=30, blank=True)
     is_landlord = models.BooleanField(default=False)
@@ -42,7 +50,7 @@ class User(AbstractBaseUser, PermissionsMixin):
     REQUIRED_FIELDS = []
 
     def __str__(self):
-        return self.phone_number
+        return self.phone_number or self.email or str(self.pk)
 
 
 class County(models.Model):
@@ -118,6 +126,33 @@ class RentalHouse(models.Model):
         ('ACTIVE', 'Active'),
         ('OCCUPIED', 'Occupied'),
     ]
+    FURNISHING_CHOICES = [
+        ('UNFURNISHED', 'Unfurnished'),
+        ('PART_FURNISHED', 'Part-furnished'),
+        ('FURNISHED', 'Furnished'),
+    ]
+    AVAILABILITY_CHOICES = [
+        ('NOW', 'Available now'),
+        ('FROM_DATE', 'Available from a date'),
+    ]
+    AMENITY_CHOICES = [
+        ('water', 'Water supply'),
+        ('borehole', 'Borehole'),
+        ('electricity', 'Electricity'),
+        ('internet', 'Internet'),
+        ('security_personnel', 'Security personnel'),
+        ('cctv', 'CCTV'),
+        ('gated_compound', 'Gated compound'),
+        ('parking', 'Parking'),
+        ('balcony', 'Balcony'),
+        ('swimming_pool', 'Swimming pool'),
+        ('gym', 'Gym'),
+        ('laundry', 'Laundry facilities'),
+        ('backup_generator', 'Backup generator'),
+        ('lift', 'Lift'),
+        ('hot_shower', 'Hot shower'),
+        ('built_in_wardrobes', 'Built-in wardrobes'),
+    ]
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     landlord = models.ForeignKey(User, on_delete=models.CASCADE, related_name='listings')
@@ -127,8 +162,45 @@ class RentalHouse(models.Model):
     
     title = models.CharField(max_length=200)
     housing_type = models.CharField(max_length=20, choices=HOUSING_TYPES)
-    monthly_rent = models.DecimalField(max_digits=10, decimal_places=2)
-    description = models.TextField(blank=True)
+    monthly_rent = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        validators=[MinValueValidator(Decimal('0.01'))],
+    )
+    description = models.TextField()
+    street_building = models.CharField(max_length=200, blank=True)
+    nearby_landmark = models.CharField(max_length=200, blank=True)
+    directions = models.TextField(blank=True)
+    bedrooms = models.PositiveSmallIntegerField(null=True, blank=True)
+    bathrooms = models.PositiveSmallIntegerField(null=True, blank=True)
+    toilets = models.PositiveSmallIntegerField(null=True, blank=True)
+    furnishing_status = models.CharField(max_length=20, choices=FURNISHING_CHOICES, blank=True)
+    floor_number = models.SmallIntegerField(null=True, blank=True)
+    size_sqm = models.DecimalField(
+        max_digits=9,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(Decimal('0.01'))],
+    )
+    parking_available = models.BooleanField(default=False)
+    amenities = models.JSONField(default=list, blank=True)
+    security_deposit = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(Decimal('0'))],
+    )
+    availability_option = models.CharField(
+        max_length=12,
+        choices=AVAILABILITY_CHOICES,
+        default='NOW',
+    )
+    available_from = models.DateField(null=True, blank=True)
+    minimum_rental_months = models.PositiveSmallIntegerField(null=True, blank=True)
+    rental_requirements = models.TextField(blank=True)
+    viewing_instructions = models.TextField(blank=True)
     
     contact_phone = models.CharField(max_length=15)
     whatsapp_phone = models.CharField(max_length=15, blank=True)
@@ -141,25 +213,65 @@ class RentalHouse(models.Model):
     class Meta:
         ordering = ['-created_at']
 
+    def clean(self):
+        super().clean()
+        if self.availability_option == 'FROM_DATE' and not self.available_from:
+            raise ValidationError({'available_from': 'Enter the date this property becomes available.'})
+        if self.availability_option == 'NOW' and self.available_from:
+            self.available_from = None
+
+    @property
+    def amenity_labels(self):
+        labels = dict(self.AMENITY_CHOICES)
+        return [labels[key] for key in self.amenities if key in labels]
+
     def __str__(self):
         return f"{self.title} - KSh {self.monthly_rent}"
 
 
+class RentalHousePhoto(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    listing = models.ForeignKey(RentalHouse, on_delete=models.CASCADE, related_name='photos')
+    image = models.ImageField(upload_to='property_photos/gallery/')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['created_at']
+
+    def __str__(self):
+        return f"Photo for {self.listing.title}"
+
+
+
+
 class MpesaTransaction(models.Model):
     STATUS_CHOICES = (
-        ('PENDING', 'Pending'),
-        ('COMPLETED', 'Completed'),
-        ('FAILED', 'Failed'),
+        ('pending', 'Pending'),
+        ('completed', 'Completed'),
+        ('cancelled', 'Cancelled'),
+        ('timeout', 'Timed out'),
+        ('failed', 'Failed'),
     )
+    VERIFICATION_METHOD_CHOICES = (
+        ('stk', 'STK Push'),
+        ('manual', 'Manual SMS review'),
+    )
+
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     listing = models.ForeignKey(RentalHouse, on_delete=models.CASCADE, related_name='transactions')
-    phone_number = models.CharField(max_length=15)
+    checkout_request_id = models.CharField(max_length=100, unique=True, blank=True, null=True)
+    merchant_request_id = models.CharField(max_length=100, blank=True, null=True)
+    mpesa_receipt_number = models.CharField(max_length=50, blank=True, null=True, unique=True)
     amount = models.DecimalField(max_digits=10, decimal_places=2)
-    checkout_request_id = models.CharField(max_length=100, unique=True)
-    merchant_request_id = models.CharField(max_length=100, blank=True, null=True)  # Allow nulls so pending triggers don't collide
-    mpesa_receipt_number = models.CharField(max_length=50, blank=True, null=True)
-    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='PENDING')
+    phone_number = models.CharField(max_length=15)
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
+    result_desc = models.TextField(blank=True, null=True)
+    verification_method = models.CharField(
+        max_length=10,
+        choices=VERIFICATION_METHOD_CHOICES,
+        default='stk',
+    )
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
-        return f"{self.phone_number} - KSh {self.amount} ({self.status})"
+        return f"{self.mpesa_receipt_number or self.checkout_request_id or self.pk} - {self.status}"

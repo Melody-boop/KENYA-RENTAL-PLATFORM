@@ -1,427 +1,642 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Landlord Portal | KenyaRentals</title>
+    <title>Landlord Dashboard | KenyaRentals</title>
     <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Bootstrap Icons -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
-    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Custom Design System Styles -->
+    <link href="{% static 'css/styles.css' %}" rel="stylesheet">
     <style>
         :root {
-            --kr-primary: #059669;
-            --kr-primary-hover: #047857;
-            --kr-dark: #0f172a;
-            --kr-card-bg: #ffffff;
+            --dash-emerald: #078F62;
+            --dash-emerald-dark: #056B4B;
+            --dash-ink: #202a28;
+            --dash-muted: #75817c;
+            --dash-line: #e6ece9;
         }
 
-        body {
-            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-            background-color: #f1f5f9;
-            color: #334155;
+        html, body {
+            background: #F7F9F8;
+            color: var(--dash-ink);
+            max-width: 100%;
+            overflow-x: clip;
         }
-
-        /* Top Header Navigation */
-        .portal-header {
-            background: #ffffff;
-            border-bottom: 1px solid #e2e8f0;
-        }
-
-        /* Professional Metric Cards */
-        .stat-card {
-            background: #ffffff;
-            border-radius: 16px;
-            border: 1px solid #e2e8f0;
-            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.03);
-            transition: all 0.2s ease;
-        }
-
-        .stat-card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
-        }
-
-        .icon-wrapper {
-            width: 44px;
-            height: 44px;
-            border-radius: 12px;
+        .dashboard-shell { min-height: 100vh; max-width: 100%; }
+        .dashboard-sidebar {
+            background: #12392e;
+            color: #eaf3ef;
             display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            padding: 1.35rem 0.85rem;
+            position: fixed;
+            inset: 0 auto 0 0;
+            width: 216px;
+            z-index: 1030;
+        }
+        .dashboard-brand { color: #fff; font-size: 1.02rem; font-weight: 700; text-decoration: none; }
+        .dashboard-brand .kr-brand-logo { background: var(--dash-emerald); box-shadow: none; }
+        .sidebar-label { color: #a9c2b8; font-size: 0.66rem; font-weight: 700; letter-spacing: 0.08em; margin: 1.75rem 0 0.6rem 0.65rem; text-transform: uppercase; }
+        .dashboard-nav { display: grid; gap: 0.22rem; }
+        .dashboard-nav-link {
             align-items: center;
+            border-radius: 7px;
+            color: #d3e2dc;
+            display: flex;
+            font-size: 0.85rem;
+            font-weight: 500;
+            gap: 0.7rem;
+            min-height: 40px;
+            padding: 0.55rem 0.65rem;
+            text-decoration: none;
+            transition: background-color 0.16s ease, color 0.16s ease;
+        }
+        .dashboard-nav-link:hover, .dashboard-nav-link.active { background: rgba(255,255,255,0.12); color: #fff; }
+        .dashboard-nav-link.active { box-shadow: inset 3px 0 #49bd8e; }
+        .dashboard-nav-link i { font-size: 0.98rem; width: 1.05rem; }
+        .sidebar-bottom { margin-top: auto; }
+        .sidebar-user {
+            align-items: center;
+            border-top: 1px solid rgba(255,255,255,0.15);
+            display: flex;
+            gap: 0.65rem;
+            margin-top: 1rem;
+            padding: 0.9rem 0.45rem 0;
+        }
+        .sidebar-avatar, .profile-avatar {
+            align-items: center;
+            background: #d8eee4;
+            border-radius: 50%;
+            color: #075a3e;
+            display: inline-flex;
+            flex: 0 0 auto;
+            font-size: 0.8rem;
+            font-weight: 700;
+            height: 36px;
             justify-content: center;
-            font-size: 1.25rem;
+            width: 36px;
         }
-
-        /* Property Card / Management View */
-        .portal-card {
-            background: #ffffff;
-            border-radius: 16px;
-            border: 1px solid #e2e8f0;
-            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.03);
-            overflow: hidden;
-        }
-
-        .property-row-img {
-            width: 64px;
+        .sidebar-user-name { color: #fff; font-size: 0.8rem; font-weight: 600; }
+        .sidebar-user-phone { color: #aec4bb; font-size: 0.68rem; }
+        .dashboard-main { margin-left: 216px; min-height: 100vh; max-width: calc(100% - 216px); }
+        .dashboard-topbar {
+            align-items: center;
+            background: rgba(255,255,255,0.96);
+            border-bottom: 1px solid var(--dash-line);
+            display: flex;
             height: 64px;
-            border-radius: 12px;
-            object-fit: cover;
-            background-color: #f1f5f9;
+            justify-content: space-between;
+            padding: 0 1.25rem;
+            position: sticky;
+            top: 0;
+            z-index: 1020;
         }
-
-        /* Status Badges */
-        .badge-live {
-            background-color: rgba(5, 150, 105, 0.1);
-            color: #059669;
-            border: 1px solid rgba(5, 150, 105, 0.25);
-            font-weight: 600;
+        .topbar-context { color: var(--dash-muted); font-size: 0.82rem; }
+        .profile-menu { align-items: center; display: flex; gap: 0.65rem; }
+        .profile-menu-name { font-size: 0.8rem; font-weight: 600; }
+        .profile-menu-role { color: var(--dash-muted); font-size: 0.68rem; }
+        .dashboard-content { margin: 0 auto; max-width: 1240px; padding: 1.35rem 1.25rem 2.25rem; }
+        .dashboard-welcome { align-items: flex-end; display: flex; gap: 1rem; justify-content: space-between; margin-bottom: 1.3rem; }
+        .welcome-eyebrow { color: var(--dash-emerald); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+        .welcome-title { color: #1d2b26; font-size: clamp(1.4rem, 1.9vw, 1.85rem); letter-spacing: 0; margin: 0.3rem 0 0.35rem; }
+        .welcome-copy { color: var(--dash-muted); font-size: 0.88rem; margin: 0; }
+        .dashboard-primary-action { align-items: center; display: inline-flex; gap: 0.45rem; min-height: 42px; white-space: nowrap; }
+        .dashboard-stats { display: grid; gap: 0.75rem; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 1.35rem; }
+        .dashboard-stat-card {
+            background: #fff;
+            border: 1px solid var(--dash-line);
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(23, 45, 36, 0.035);
+            min-height: 116px;
+            padding: 0.95rem;
         }
+        .stat-topline { align-items: flex-start; display: flex; justify-content: space-between; }
+        .stat-label { color: #64716c; font-size: 0.76rem; font-weight: 600; }
+        .stat-icon { align-items: center; background: #e8f5ef; border-radius: 8px; color: var(--dash-emerald); display: inline-flex; height: 32px; justify-content: center; width: 32px; }
+        .stat-icon.amber { background: #fff4df; color: #ad7416; }
+        .stat-icon.slate { background: #eef1f0; color: #65726d; }
+        .stat-number { color: #20352d; font-size: 1.65rem; font-weight: 700; line-height: 1; margin-top: 0.8rem; }
+        .stat-note { color: #87918d; font-size: 0.7rem; margin-top: 0.4rem; }
+        .dashboard-panel { background: #fff; border: 1px solid var(--dash-line); border-radius: 10px; box-shadow: 0 2px 8px rgba(23, 45, 36, 0.035); overflow: hidden; }
+        .dashboard-panel-head { align-items: center; border-bottom: 1px solid var(--dash-line); display: flex; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; padding: 1rem 1.1rem; }
+        .dashboard-panel-title { color: #263a32; font-size: 0.98rem; font-weight: 700; margin: 0; }
+        .dashboard-panel-subtitle { color: var(--dash-muted); font-size: 0.75rem; margin: 0.2rem 0 0; }
+        .property-filters { border-bottom: 1px solid var(--dash-line); display: grid; gap: 0.55rem; grid-template-columns: minmax(150px, 1.4fr) repeat(4, minmax(105px, 1fr)) auto; padding: 0.85rem 1.1rem; }
+        .property-filters .form-control, .property-filters .form-select { font-size: 0.78rem; min-height: 36px; padding: 0.38rem 0.55rem; }
+        .property-photo { background: #edf2ef; border-radius: 7px; flex: 0 0 auto; height: 46px; object-fit: cover; width: 60px; }
+        .property-title-text { font-size: 0.86rem; max-width: 195px; }
+        .property-location { color: var(--dash-muted); font-size: 0.72rem; margin-top: 0.15rem; max-width: 195px; }
+        .property-date { color: var(--dash-muted); font-size: 0.75rem; white-space: nowrap; }
+        .pagination-summary { color: var(--dash-muted); font-size: 0.76rem; }
+        .dashboard-pagination { align-items: center; border-top: 1px solid var(--dash-line); display: flex; justify-content: space-between; padding: 0.8rem 1.1rem; }
+        .dashboard-mobile-toggle { display: none; }
 
-        .badge-pending {
-            background-color: rgba(217, 119, 6, 0.1);
-            color: #d97706;
-            border: 1px solid rgba(217, 119, 6, 0.25);
-            font-weight: 600;
+        /* Compact laptop table layout so all 7 columns fit comfortably without overflow */
+        .listing-rows-wrap { padding: 0.15rem 0.9rem 0.85rem; }
+        .listing-table { width: 100%; border-collapse: collapse; table-layout: auto; }
+        .listing-table th {
+            background: transparent !important;
+            border-bottom: 1px solid var(--dash-line);
+            color: #64716c;
+            font-size: 0.69rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            padding: 0.75rem 0.4rem;
+            text-transform: uppercase;
+            white-space: nowrap;
         }
-
-        /* Table Styling */
-        .portal-table > :not(caption) > * > * {
-            padding: 1.1rem 1.25rem;
+        .listing-row { border-bottom: 1px solid var(--dash-line); }
+        .listing-row:last-child { border-bottom: 0; }
+        .listing-row td {
+            font-size: 0.8rem;
+            padding: 0.75rem 0.4rem;
             vertical-align: middle;
         }
+        .listing-mobile-meta { display: none; }
 
-        .btn-kr-primary {
-            background-color: var(--kr-primary);
+        /* Polished row action buttons */
+        .listing-actions {
+            display: inline-flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 0.28rem;
+            flex-wrap: nowrap;
+        }
+        .listing-action-btn {
+            width: 30px;
+            height: 30px;
+            padding: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 7px;
+            border: 1px solid #e2e8f0;
+            background-color: #ffffff;
+            color: #475569;
+            font-size: 0.82rem;
+            transition: all 0.15s ease;
+            text-decoration: none;
+        }
+        .listing-action-btn:hover {
+            background-color: #f1f5f9;
+            color: #0f172a;
+            border-color: #cbd5e1;
+        }
+        .listing-action-btn--edit {
+            color: var(--dash-emerald);
+            border-color: #b7e4d3;
+            background-color: #f3fbf8;
+        }
+        .listing-action-btn--edit:hover {
+            background-color: var(--dash-emerald);
+            border-color: var(--dash-emerald);
             color: #ffffff;
+        }
+        .listing-action-btn--delete {
+            color: #dc2626;
+            border-color: #fecaca;
+            background-color: #fff6f6;
+        }
+        .listing-action-btn--delete:hover {
+            background-color: #dc2626;
+            border-color: #dc2626;
+            color: #ffffff;
+        }
+        .listing-status-btn {
+            height: 30px;
+            padding: 0 0.55rem;
+            border-radius: 7px;
+            border: 1px solid #d5dfe4;
+            background-color: #f8fafc;
+            color: #334155;
+            font-size: 0.72rem;
             font-weight: 600;
-            border-radius: 10px;
-            border: none;
-            transition: background 0.2s ease;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            transition: all 0.15s ease;
+        }
+        .listing-status-btn:hover {
+            background-color: #e6f4ee;
+            border-color: #9dd5be;
+            color: var(--dash-emerald-dark);
         }
 
-        .btn-kr-primary:hover {
-            background-color: var(--kr-primary-hover);
-            color: #ffffff;
+        /* Compact payment list */
+        .payment-row {
+            align-items: center;
+            border-bottom: 1px solid var(--dash-line);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem 1rem;
+            justify-content: space-between;
+            padding: 0.8rem 1.1rem;
+        }
+        .payment-row:last-child { border-bottom: 0; }
+
+        @media (max-width: 1199.98px) {
+            .property-filters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+            .property-filters .filter-search { grid-column: 1 / -1; }
+            .property-title-text, .property-location { max-width: 155px; }
+        }
+
+        /* Flow actions underneath on smaller screens (phones & compact tablets) */
+        @media (max-width: 860px) {
+            .dashboard-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .listing-rows-wrap { padding: 0.5rem 0.85rem 0.85rem; }
+            .listing-table thead { display: none; }
+            .listing-table, .listing-table tbody, .listing-row, .listing-row td {
+                display: block;
+                width: 100%;
+            }
+            .listing-row {
+                background: #fcfdfd;
+                border: 1px solid var(--dash-line);
+                border-radius: 9px;
+                margin-bottom: 0.75rem;
+                padding: 0.85rem;
+            }
+            .listing-row:last-child { margin-bottom: 0; }
+            .listing-row td {
+                border: 0;
+                padding: 0;
+            }
+            .listing-desktop-col { display: none; }
+            .property-title-text, .property-location { max-width: 100%; }
+            .listing-mobile-meta {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                gap: 0.45rem 0.7rem;
+                margin-top: 0.65rem;
+                padding-top: 0.65rem;
+                border-top: 1px dashed #e6ece9;
+                font-size: 0.78rem;
+            }
+            .listing-actions-cell {
+                margin-top: 0.7rem;
+                padding-top: 0.65rem;
+                border-top: 1px solid var(--dash-line);
+            }
+            .listing-actions {
+                justify-content: flex-start;
+                flex-wrap: wrap;
+                gap: 0.4rem;
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 767.98px) {
+            .dashboard-sidebar { min-height: 0; padding: 0.7rem 0.9rem; position: sticky; width: 100%; }
+            .dashboard-sidebar-head { align-items: center; display: flex; justify-content: space-between; }
+            .dashboard-mobile-toggle { color: #fff; display: inline-flex; }
+            .dashboard-sidebar-body { display: none; padding-top: 0.6rem; }
+            .dashboard-sidebar.is-open .dashboard-sidebar-body { display: block; }
+            .dashboard-sidebar .sidebar-label { margin-top: 0.8rem; }
+            .dashboard-sidebar .dashboard-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .dashboard-sidebar .dashboard-nav-link { font-size: 0.78rem; min-height: 39px; padding: 0.5rem; }
+            .dashboard-sidebar .sidebar-user { display: none; }
+            .dashboard-main { margin-left: 0; max-width: 100%; }
+            .dashboard-topbar { height: 58px; padding-inline: 1rem; }
+            .topbar-context { font-size: 0.74rem; }
+            .profile-menu-name, .profile-menu-role { display: none; }
+            .dashboard-content { padding: 1.15rem 0.85rem 2rem; }
+            .dashboard-welcome { align-items: flex-start; flex-direction: column; gap: 0.9rem; }
+            .dashboard-primary-action { width: 100%; justify-content: center; }
+            .dashboard-stats { gap: 0.65rem; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 1.15rem; }
+            .dashboard-stat-card { min-height: 112px; padding: 0.85rem; }
+            .stat-label { font-size: 0.72rem; }
+            .stat-number { font-size: 1.55rem; }
+            .dashboard-panel-head { align-items: flex-start; padding: 0.9rem 1rem; }
+            .property-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 0.85rem; }
+            .property-filters .filter-search { grid-column: 1 / -1; }
+            .dashboard-pagination { align-items: flex-start; flex-direction: column; gap: 0.7rem; padding: 0.8rem 1rem; }
+            .payment-row { padding: 0.8rem 1rem; }
         }
     </style>
 </head>
 <body>
+<div class="dashboard-shell">
+    <aside class="dashboard-sidebar" id="dashboardSidebar">
+        <div class="dashboard-sidebar-head">
+            <a class="dashboard-brand d-flex align-items-center gap-2" href="{% url 'landlord_dashboard' %}">
+                <span class="kr-brand-logo"><i class="bi bi-building-fill"></i></span>
+                <span>KenyaRentals</span>
+            </a>
+            <button class="btn btn-link dashboard-mobile-toggle p-1" type="button" aria-label="Toggle dashboard menu" aria-expanded="false" aria-controls="dashboardSidebarBody">
+                <i class="bi bi-list fs-4" aria-hidden="true"></i>
+            </button>
+        </div>
+        <div class="dashboard-sidebar-body" id="dashboardSidebarBody">
+            <div class="sidebar-label">Workspace</div>
+            <nav class="dashboard-nav" aria-label="Landlord navigation">
+                <a class="dashboard-nav-link active" href="{% url 'landlord_dashboard' %}" aria-current="page"><i class="bi bi-grid-1x2-fill"></i>Dashboard</a>
+                <a class="dashboard-nav-link" href="#my-properties"><i class="bi bi-houses"></i>My Properties</a>
+                <a class="dashboard-nav-link" href="{% url 'create_listing' %}"><i class="bi bi-plus-square"></i>Add Property</a>
+                <a class="dashboard-nav-link" href="#listing-payments"><i class="bi bi-receipt"></i>Listing Payments</a>
+            </nav>
+            <div class="sidebar-label">Account</div>
+            <nav class="dashboard-nav" aria-label="Account navigation">
+                <a class="dashboard-nav-link" href="{% url 'profile_edit' %}"><i class="bi bi-person-circle"></i>My Profile</a>
+                <a class="dashboard-nav-link" href="{% url 'profile_edit' %}"><i class="bi bi-gear"></i>Settings</a>
+                <a class="dashboard-nav-link" href="{% url 'home' %}"><i class="bi bi-globe2"></i>Visit Website</a>
+            </nav>
+        </div>
+        <div class="sidebar-bottom">
+            <form action="{% url 'logout' %}" method="post">
+                {% csrf_token %}
+                <button class="dashboard-nav-link btn btn-link w-100 text-start" type="submit"><i class="bi bi-box-arrow-left"></i>Logout</button>
+            </form>
+            <div class="sidebar-user">
+                <span class="sidebar-avatar">{{ request.user.first_name|default:request.user.phone_number|slice:":1"|upper }}</span>
+                <span class="overflow-hidden"><span class="sidebar-user-name d-block text-truncate">{% if request.user.first_name %}{{ request.user.first_name }}{% else %}Landlord{% endif %}</span><span class="sidebar-user-phone d-block text-truncate">{{ request.user.phone_number }}</span></span>
+            </div>
+        </div>
+    </aside>
 
-<!-- Header Navigation -->
-<header class="portal-header sticky-top py-3">
-    <div class="container-fluid px-4">
-        <div class="d-flex align-items-center justify-content-between">
-            <!-- Brand & Workspace Title -->
-            <div class="d-flex align-items-center gap-3">
-                <a class="d-flex align-items-center gap-2 text-decoration-none fw-bold text-dark fs-5" href="{% url 'landing' %}">
-                    <div class="rounded-3 bg-success text-white px-2 py-1 fs-6">
-                        <i class="bi bi-building-fill"></i>
+    <div class="dashboard-main">
+        <header class="dashboard-topbar">
+            <span class="topbar-context">Landlord workspace <span class="mx-1">/</span> Dashboard</span>
+            <a class="profile-menu text-decoration-none text-dark" href="{% url 'profile_edit' %}">
+                <span class="profile-avatar">{{ request.user.first_name|default:request.user.phone_number|slice:":1"|upper }}</span>
+                <span><span class="profile-menu-name d-block">{% if request.user.first_name %}{{ request.user.first_name }} {{ request.user.last_name }}{% else %}{{ request.user.phone_number }}{% endif %}</span><span class="profile-menu-role d-block">Landlord account</span></span>
+                <i class="bi bi-chevron-down small text-muted" aria-hidden="true"></i>
+            </a>
+        </header>
+
+        <main class="dashboard-content">
+            <section class="dashboard-welcome">
+                <div>
+                    <span class="welcome-eyebrow">Overview</span>
+                    <h1 class="welcome-title">Welcome back{% if request.user.first_name %}, {{ request.user.first_name }}{% endif %}</h1>
+                    <p class="welcome-copy">Here’s what’s happening with your properties today.</p>
+                </div>
+                <a href="{% url 'create_listing' %}" class="btn btn-kr-primary dashboard-primary-action">
+                    <i class="bi bi-plus-lg" aria-hidden="true"></i> Add New Property
+                </a>
+            </section>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show border-0 shadow-sm rounded-3 mb-4" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                     </div>
-                    KenyaRentals
-                </a>
-                <span class="text-muted opacity-50">|</span>
-                <span class="badge bg-light text-secondary border rounded-pill px-3 py-1.5 font-monospace small">Landlord Workspace</span>
-            </div>
+                {% endfor %}
+            {% endif %}
 
-            <!-- Quick Actions -->
-            <div class="d-flex align-items-center gap-2">
-                <a href="{% url 'home' %}" class="btn btn-outline-secondary btn-sm rounded-3">
-                    <i class="bi bi-eye me-1"></i> Public Directory
-                </a>
-                <a href="{% url 'add_property' %}" class="btn btn-kr-primary btn-sm rounded-3 px-3">
-                    <i class="bi bi-plus-lg me-1"></i> Add Property
-                </a>
+            <section class="dashboard-stats" aria-label="Property statistics">
+                <article class="dashboard-stat-card">
+                    <div class="stat-topline"><span class="stat-label">Total Properties</span><span class="stat-icon"><i class="bi bi-buildings" aria-hidden="true"></i></span></div>
+                    <div class="stat-number">{{ total_count }}</div><div class="stat-note">All listings in your account</div>
+                </article>
+                <article class="dashboard-stat-card">
+                    <div class="stat-topline"><span class="stat-label">Published Properties</span><span class="stat-icon"><i class="bi bi-check-circle" aria-hidden="true"></i></span></div>
+                    <div class="stat-number">{{ published_count }}</div><div class="stat-note">Verified and available to renters</div>
+                </article>
+                <article class="dashboard-stat-card">
+                    <div class="stat-topline"><span class="stat-label">Unpublished Properties</span><span class="stat-icon amber"><i class="bi bi-hourglass-split" aria-hidden="true"></i></span></div>
+                    <div class="stat-number">{{ unpublished_count }}</div><div class="stat-note">Awaiting verification</div>
+                </article>
+                <article class="dashboard-stat-card">
+                    <div class="stat-topline"><span class="stat-label">Unavailable Properties</span><span class="stat-icon slate"><i class="bi bi-house-lock" aria-hidden="true"></i></span></div>
+                    <div class="stat-number">{{ unavailable_count }}</div><div class="stat-note">Marked as taken</div>
+                </article>
+            </section>
 
-                <!-- Logout Form -->
-                <form method="POST" action="{% url 'logout' %}" id="navLogoutForm" class="d-none">
-                    {% csrf_token %}
+            <section class="dashboard-panel" id="my-properties">
+                <div class="dashboard-panel-head">
+                    <div><h2 class="dashboard-panel-title">My Properties</h2><p class="dashboard-panel-subtitle">Manage availability, verification, and listing details.</p></div>
+                    <a href="{% url 'create_listing' %}" class="btn btn-outline-kr btn-sm">
+                        <i class="bi bi-plus-lg me-1" aria-hidden="true"></i> Add Property
+                    </a>
+                </div>
+
+                <form method="get" class="property-filters" aria-label="Filter properties">
+                    <div class="filter-search">
+                        <input type="search" name="q" class="form-control" value="{{ search_query }}" placeholder="Search title or location" aria-label="Search title or location">
+                    </div>
+                    <div>
+                        <select name="type" class="form-select" aria-label="Filter by property type">
+                            <option value="">All property types</option>
+                            {% for code, label in property_types %}
+                                <option value="{{ code }}" {% if selected_type == code %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div>
+                        <select name="publication" class="form-select" aria-label="Filter by publication status">
+                            <option value="">All publication</option>
+                            <option value="published" {% if selected_publication == 'published' %}selected{% endif %}>Published</option>
+                            <option value="unpublished" {% if selected_publication == 'unpublished' %}selected{% endif %}>Unpublished</option>
+                        </select>
+                    </div>
+                    <div>
+                        <select name="availability" class="form-select" aria-label="Filter by availability">
+                            <option value="">All availability</option>
+                            <option value="available" {% if selected_availability == 'available' %}selected{% endif %}>Available</option>
+                            <option value="unavailable" {% if selected_availability == 'unavailable' %}selected{% endif %}>Unavailable</option>
+                        </select>
+                    </div>
+                    <div>
+                        <select name="sort" class="form-select" aria-label="Sort properties">
+                            <option value="newest" {% if selected_sort == 'newest' %}selected{% endif %}>Newest first</option>
+                            <option value="oldest" {% if selected_sort == 'oldest' %}selected{% endif %}>Oldest first</option>
+                        </select>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-kr-primary btn-sm">Apply</button>
+                        <a href="{% url 'landlord_dashboard' %}#my-properties" class="btn btn-outline-secondary btn-sm">Clear</a>
+                    </div>
                 </form>
-                <button type="button" 
-                        class="btn btn-outline-danger btn-sm rounded-3 ms-2"
-                        onclick="document.getElementById('navLogoutForm').submit();"
-                        title="Sign Out">
-                    <i class="bi bi-box-arrow-right"></i>
-                </button>
-            </div>
-        </div>
-    </div>
-</header>
 
-<!-- Main Container -->
-<main class="container-fluid px-4 py-4">
+                {% if page_obj.object_list %}
+                    <div class="listing-rows-wrap">
+                        <table class="listing-table">
+                            <thead>
+                                <tr>
+                                    <th>Property</th>
+                                    <th>Type</th>
+                                    <th>Rent</th>
+                                    <th>Publication</th>
+                                    <th>Availability</th>
+                                    <th>Listed</th>
+                                    <th class="text-end">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for house in properties %}
+                                    <tr class="listing-row">
+                                        <td>
+                                            <div class="d-flex align-items-center gap-2">
+                                                <div class="rounded-2 overflow-hidden bg-light property-photo">
+                                                    {% if house.image %}
+                                                        <img src="{{ house.image.url }}" alt="{{ house.title }}" class="w-100 h-100 object-fit-cover">
+                                                    {% else %}
+                                                        <div class="w-100 h-100 d-flex align-items-center justify-content-center text-muted"><i class="bi bi-image"></i></div>
+                                                    {% endif %}
+                                                </div>
+                                                <div class="min-w-0">
+                                                    <h6 class="fw-bold text-dark mb-0 text-truncate property-title-text">{{ house.title }}</h6>
+                                                    <div class="property-location text-truncate">
+                                                        {% if house.neighborhood %}{{ house.neighborhood.name }}{% endif %}{% if house.neighborhood and house.town %}, {% endif %}{% if house.town %}{{ house.town.name }}{% endif %}{% if house.town and house.town.county %}, {{ house.town.county.name }}{% endif %}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="listing-mobile-meta">
+                                                <span class="fw-bold text-success">KSh {{ house.monthly_rent|floatformat:0 }}</span>
+                                                <span class="badge bg-light text-dark border">{{ house.get_housing_type_display }}</span>
+                                                {% if house.is_verified and house.status == 'ACTIVE' %}
+                                                    <span class="badge bg-success-subtle text-success border border-success-subtle">Published</span>
+                                                {% else %}
+                                                    <span class="badge bg-warning-subtle text-warning border border-warning-subtle">Unpublished</span>
+                                                {% endif %}
+                                                {% if house.status == 'OCCUPIED' %}
+                                                    <span class="badge bg-secondary-subtle text-secondary border">Unavailable</span>
+                                                {% elif house.is_verified %}
+                                                    <span class="badge bg-success-subtle text-success border border-success-subtle">Available</span>
+                                                {% else %}
+                                                    <span class="text-muted small">Pending</span>
+                                                {% endif %}
+                                                <span class="property-date">{{ house.created_at|date:'M j, Y' }}</span>
+                                            </div>
+                                        </td>
+                                        <td class="listing-desktop-col"><span class="badge bg-light text-dark border">{{ house.get_housing_type_display }}</span></td>
+                                        <td class="listing-desktop-col fw-bold text-success text-nowrap">KSh {{ house.monthly_rent|floatformat:0 }}</td>
+                                        <td class="listing-desktop-col">
+                                            {% if house.is_verified and house.status == 'ACTIVE' %}
+                                                <span class="badge bg-success-subtle text-success border border-success-subtle">Published</span>
+                                            {% else %}
+                                                <span class="badge bg-warning-subtle text-warning border border-warning-subtle">Unpublished</span>
+                                            {% endif %}
+                                        </td>
+                                        <td class="listing-desktop-col">
+                                            {% if house.status == 'OCCUPIED' %}
+                                                <span class="badge bg-secondary-subtle text-secondary border">Unavailable</span>
+                                            {% elif house.is_verified %}
+                                                <span class="badge bg-success-subtle text-success border border-success-subtle">Available</span>
+                                            {% else %}
+                                                <span class="text-muted small">Pending</span>
+                                            {% endif %}
+                                        </td>
+                                        <td class="listing-desktop-col property-date">{{ house.created_at|date:'M j, Y' }}</td>
+                                        <td class="listing-actions-cell text-end">
+                                            <div class="listing-actions">
+                                                <a href="{% url 'listing_detail' house.id %}" class="listing-action-btn" title="View details" aria-label="View {{ house.title }} details">
+                                                    <i class="bi bi-eye" aria-hidden="true"></i>
+                                                </a>
+                                                <a href="{% url 'edit_listing' house.id %}" class="listing-action-btn listing-action-btn--edit" title="Edit property" aria-label="Edit {{ house.title }}">
+                                                    <i class="bi bi-pencil" aria-hidden="true"></i>
+                                                </a>
+                                                {% if house.is_verified %}
+                                                    <form method="post" action="{% url 'update_listing_status' house.pk %}" class="d-inline m-0">
+                                                        {% csrf_token %}
+                                                        {% if house.status == 'OCCUPIED' %}
+                                                            <input type="hidden" name="status" value="ACTIVE">
+                                                            <button type="submit" class="listing-status-btn" title="Mark property as available">
+                                                                <i class="bi bi-house-check" aria-hidden="true"></i> Mark available
+                                                            </button>
+                                                        {% else %}
+                                                            <input type="hidden" name="status" value="OCCUPIED">
+                                                            <button type="submit" class="listing-status-btn" title="Mark property as taken">
+                                                                <i class="bi bi-check2-circle" aria-hidden="true"></i> Mark taken
+                                                            </button>
+                                                        {% endif %}
+                                                    </form>
+                                                {% endif %}
+                                                <form method="post" action="{% url 'delete_listing' house.pk %}" class="d-inline m-0" onsubmit="return confirm('Permanently delete this property listing?');">
+                                                    {% csrf_token %}
+                                                    <button type="submit" class="listing-action-btn listing-action-btn--delete" title="Delete property" aria-label="Delete {{ house.title }}">
+                                                        <i class="bi bi-trash" aria-hidden="true"></i>
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
 
-    <!-- Welcome & Quick Stats Header -->
-    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-4 gap-3">
-        <div>
-            <h3 class="fw-bold text-dark mb-1">Portfolio Dashboard</h3>
-            <p class="text-muted small mb-0">Overview of your property listings and verification statuses across Kenya.</p>
-        </div>
-        <div class="d-flex gap-2">
-            <span class="badge bg-white text-dark border p-2 rounded-3 small">
-                <i class="bi bi-person-circle text-success me-1"></i> Account: {{ request.user.phone_number }}
-            </span>
-        </div>
-    </div>
-
-    <!-- Django Messages -->
-    {% if messages %}
-        {% for message in messages %}
-            <div class="alert alert-{{ message.tags }} alert-dismissible fade show border-0 shadow-sm rounded-3 p-3 mb-4" role="alert">
-                <i class="bi bi-info-circle-fill me-2"></i> {{ message }}
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-            </div>
-        {% endfor %}
-    {% endif %}
-
-    <!-- Professional Executive Metrics -->
-    <div class="row g-3 mb-4">
-        <!-- Total Properties -->
-        <div class="col-12 col-sm-6 col-xl-4">
-            <div class="stat-card p-4 d-flex align-items-center justify-content-between">
-                <div>
-                    <div class="text-muted small fw-semibold text-uppercase tracking-wider">Total Portfolio</div>
-                    <div class="display-6 fw-bold text-dark mt-1">{{ properties|length|default:"0" }}</div>
-                    <div class="small text-muted mt-1"><i class="bi bi-buildings text-primary me-1"></i> Listed units</div>
-                </div>
-                <div class="icon-wrapper bg-primary-subtle text-primary">
-                    <i class="bi bi-building"></i>
-                </div>
-            </div>
-        </div>
-
-        <!-- Active & Verified -->
-        <div class="col-12 col-sm-6 col-xl-4">
-            <div class="stat-card p-4 d-flex align-items-center justify-content-between">
-                <div>
-                    <div class="text-muted small fw-semibold text-uppercase tracking-wider">Active & Verified</div>
-                    <div class="display-6 fw-bold text-success mt-1">{{ verified_count|default:"0" }}</div>
-                    <div class="small text-success mt-1"><i class="bi bi-check-circle me-1"></i> Live on directory</div>
-                </div>
-                <div class="icon-wrapper bg-success-subtle text-success">
-                    <i class="bi bi-patch-check-fill"></i>
-                </div>
-            </div>
-        </div>
-
-        <!-- Pending Verification -->
-        <div class="col-12 col-sm-6 col-xl-4">
-            <div class="stat-card p-4 d-flex align-items-center justify-content-between">
-                <div>
-                    <div class="text-muted small fw-semibold text-uppercase tracking-wider">Action Required</div>
-                    <div class="display-6 fw-bold text-warning mt-1">{{ pending_count|default:"0" }}</div>
-                    <div class="small text-warning mt-1"><i class="bi bi-clock-history me-1"></i> Awaiting KSh 100 STK fee</div>
-                </div>
-                <div class="icon-wrapper bg-warning-subtle text-warning">
-                    <i class="bi bi-exclamation-triangle-fill"></i>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Main Property Inventory Section -->
-    <div class="portal-card">
-        <div class="p-4 border-bottom d-flex align-items-center justify-content-between flex-wrap gap-3 bg-white">
-            <div>
-                <h5 class="fw-bold text-dark mb-0">Managed Properties</h5>
-                <p class="text-muted small mb-0">View listing status and initiate direct M-Pesa verification.</p>
-            </div>
-            <div class="d-flex align-items-center gap-2">
-                <span class="badge bg-light text-dark border px-3 py-2 rounded-pill font-monospace">
-                    {{ properties|length }} Listing(s) Total
-                </span>
-            </div>
-        </div>
-
-        <div class="table-responsive">
-            <table class="table portal-table table-hover mb-0">
-                <thead class="bg-light text-secondary small text-uppercase font-monospace">
-                    <tr>
-                        <th style="min-width: 240px;">Property & Details</th>
-                        <th>Location</th>
-                        <th>Monthly Rent</th>
-                        <th>Status</th>
-                        <th>Date Listed</th>
-                        <th class="text-end">Management Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for property in properties %}
-                        <tr>
-                            <!-- Property Image & Specs -->
-                            <td>
-                                <div class="d-flex align-items-center gap-3">
-                                    {% if property.image %}
-                                        <img src="{{ property.image.url }}" alt="{{ property.title }}" class="property-row-img shadow-sm">
-                                    {% else %}
-                                        <div class="property-row-img d-flex align-items-center justify-content-center text-secondary">
-                                            <i class="bi bi-house-door fs-3"></i>
-                                        </div>
-                                    {% endif %}
-                                    <div>
-                                        <div class="fw-bold text-dark text-truncate" style="max-width: 220px;">{{ property.title }}</div>
-                                        <div class="text-muted small d-flex align-items-center gap-1">
-                                            <i class="bi bi-tag text-success"></i> {{ property.housing_type|default:"Apartment" }}
-                                        </div>
-                                    </div>
-                                </div>
-                            </td>
-
-                            <!-- Location -->
-                            <td>
-                                <div class="small fw-semibold text-dark">
-                                    <i class="bi bi-geo-alt text-muted me-1"></i>
-                                    {% if property.town %}{{ property.town.name }}{% else %}Nairobi{% endif %}, 
-                                    {% if property.county %}{{ property.county.name }}{% else %}Kenya{% endif %}
-                                </div>
-                            </td>
-
-                            <!-- Monthly Rent -->
-                            <td>
-                                <div class="fw-bold text-success fs-6">
-                                    KES {{ property.monthly_rent|floatformat:0 }}<span class="text-muted fw-normal small">/mo</span>
-                                </div>
-                            </td>
-
-                            <!-- Verification Status -->
-                            <td>
-                                {% if property.is_verified %}
-                                    <span class="badge badge-live rounded-pill px-3 py-1.5 small">
-                                        <i class="bi bi-check-circle-fill me-1"></i> Live & Verified
-                                    </span>
-                                {% else %}
-                                    <span class="badge badge-pending rounded-pill px-3 py-1.5 small">
-                                        <i class="bi bi-hourglass-split me-1"></i> Pending Payment
-                                    </span>
+                    {% if page_obj.paginator.num_pages > 1 %}
+                        <nav class="dashboard-pagination" aria-label="Property pages">
+                            <span class="pagination-summary">Showing {{ page_obj.start_index }}–{{ page_obj.end_index }} of {{ paginator.count }} properties</span>
+                            <div class="d-flex align-items-center gap-1">
+                                {% if page_obj.has_previous %}
+                                    <a class="btn btn-outline-secondary btn-sm" href="?page={{ page_obj.previous_page_number }}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if selected_type %}&type={{ selected_type|urlencode }}{% endif %}{% if selected_publication %}&publication={{ selected_publication|urlencode }}{% endif %}{% if selected_availability %}&availability={{ selected_availability|urlencode }}{% endif %}&sort={{ selected_sort }}" aria-label="Previous page"><i class="bi bi-chevron-left"></i></a>
                                 {% endif %}
-                            </td>
-
-                            <!-- Date Added -->
-                            <td>
-                                <div class="text-muted small">{{ property.created_at|date:"M d, Y" }}</div>
-                            </td>
-
-                            <!-- Actions -->
-                            <td class="text-end">
-                                <div class="d-flex align-items-center justify-content-end gap-2">
-                                    <a href="{% url 'listing_detail' property.id %}" class="btn btn-sm btn-outline-secondary rounded-3 px-3">
-                                        <i class="bi bi-eye"></i> View
-                                    </a>
-                                    
-                                    {% if not property.is_verified %}
-                                        <button type="button" 
-                                                class="btn btn-sm btn-success rounded-3 px-3 fw-semibold shadow-sm"
-                                                data-bs-toggle="modal" 
-                                                data-bs-target="#mpesaModal" 
-                                                data-property-id="{{ property.id }}"
-                                                data-property-title="{{ property.title }}"
-                                                data-stk-url="{% url 'listing_detail' property.id %}">
-                                            <i class="bi bi-phone-vibrate me-1"></i> Pay KSh 100
-                                        </button>
-                                    {% endif %}
-                                </div>
-                            </td>
-                        </tr>
-                    {% empty %}
-                        <tr>
-                            <td colspan="6" class="text-center py-5 bg-white">
-                                <div class="text-muted py-4">
-                                    <div class="rounded-circle bg-light d-inline-flex p-4 mb-3">
-                                        <i class="bi bi-houses display-6 text-secondary"></i>
-                                    </div>
-                                    <h5 class="fw-bold text-dark mb-1">No Properties Listed Yet</h5>
-                                    <p class="small text-muted mb-3">Start filling your vacant units by creating your first listing.</p>
-                                    <a href="{% url 'add_property' %}" class="btn btn-kr-primary btn-sm px-4 py-2 rounded-3">
-                                        <i class="bi bi-plus-lg me-1"></i> Post First Property
-                                    </a>
-                                </div>
-                            </td>
-                        </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-    </div>
-
-</main>
-
-<!-- Modern M-Pesa Modal -->
-<div class="modal fade" id="mpesaModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content border-0 shadow-lg rounded-4">
-            <div class="modal-header border-0 pb-0">
-                <h5 class="modal-title fw-bold text-dark"><i class="bi bi-phone-vibrate text-success me-2"></i>M-Pesa Verification</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body p-4">
-                <p class="text-muted small">Trigger an instant Safaricom STK Push prompt to publish your property on the KenyaRentals directory.</p>
-                
-                <form method="POST" action="" id="stkForm">
-                    {% csrf_token %}
-                    <input type="hidden" name="property_id" id="modalPropertyId">
-                    
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold small text-secondary">Selected Unit</label>
-                        <input type="text" id="modalPropertyTitle" class="form-control bg-light border-0 py-2" readonly>
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold small text-secondary">M-Pesa Phone Number</label>
-                        <div class="input-group">
-                            <span class="input-group-text bg-light border-0"><i class="bi bi-telephone text-muted"></i></span>
-                            <input type="tel" name="phone_number" class="form-control border-0 bg-light py-2" placeholder="2547XXXXXXXX" value="{{ request.user.phone_number }}" required>
+                                <span class="small px-2">Page {{ page_obj.number }} of {{ paginator.num_pages }}</span>
+                                {% if page_obj.has_next %}
+                                    <a class="btn btn-outline-secondary btn-sm" href="?page={{ page_obj.next_page_number }}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if selected_type %}&type={{ selected_type|urlencode }}{% endif %}{% if selected_publication %}&publication={{ selected_publication|urlencode }}{% endif %}{% if selected_availability %}&availability={{ selected_availability|urlencode }}{% endif %}&sort={{ selected_sort }}" aria-label="Next page"><i class="bi bi-chevron-right"></i></a>
+                                {% endif %}
+                            </div>
+                        </nav>
+                    {% endif %}
+                {% else %}
+                    <div class="empty-state m-3">
+                        <div class="rounded-circle bg-success-subtle text-success d-inline-flex align-items-center justify-content-center p-4 mb-3" style="width: 70px; height: 70px;">
+                            <i class="bi bi-building fs-3"></i>
                         </div>
-                        <div class="form-text text-muted small ms-1">Format: 2547XXXXXXXX</div>
+                        {% if search_query or selected_type or selected_publication or selected_availability %}
+                            <h3 class="h5 fw-bold mb-2">No properties match those filters</h3>
+                            <p class="text-secondary small mb-3">Try a different search or clear the selected filters.</p>
+                            <a href="{% url 'landlord_dashboard' %}#my-properties" class="btn btn-outline-kr">Clear filters</a>
+                        {% else %}
+                            <h3 class="h5 fw-bold mb-2">Your property portfolio starts here</h3>
+                            <p class="text-secondary small mb-3">Add your first property to manage its publication and availability from this dashboard.</p>
+                            <a href="{% url 'create_listing' %}" class="btn btn-kr-primary px-4 py-2"><i class="bi bi-plus-lg me-1"></i> Add your first property</a>
+                        {% endif %}
                     </div>
+                {% endif %}
+            </section>
 
-                    <div class="d-flex justify-content-between align-items-center p-3 rounded-3 bg-success-subtle text-success mb-4">
-                        <span class="fw-semibold small">One-time Verification Fee</span>
-                        <span class="fs-5 fw-bold">KES 100</span>
+            <section class="dashboard-panel mt-4" id="listing-payments">
+                <div class="dashboard-panel-head">
+                    <div><h2 class="dashboard-panel-title">Listing payment history</h2><p class="dashboard-panel-subtitle">One-time KSh 100 publication fees per property. This is not tenant rent.</p></div>
+                </div>
+                {% if payment_history %}
+                    <div>
+                        {% for payment in payment_history %}
+                            <div class="payment-row">
+                                <div class="min-w-0">
+                                    <a href="{% url 'listing_payment' payment.listing_id %}" class="fw-semibold text-decoration-none d-block text-truncate">{{ payment.listing.title }}</a>
+                                    <span class="small text-muted text-break">{{ payment.mpesa_receipt_number|default:payment.checkout_request_id|default:'Awaiting reference' }}</span>
+                                </div>
+                                <div class="d-flex align-items-center flex-wrap gap-2">
+                                    <span class="fw-semibold small">KSh {{ payment.amount|floatformat:2 }}</span>
+                                    <span class="property-date">{{ payment.created_at|date:'M j, Y H:i' }}</span>
+                                    <span class="badge {% if payment.status == 'completed' %}bg-success-subtle text-success{% elif payment.status == 'pending' %}bg-warning-subtle text-warning{% else %}bg-danger-subtle text-danger{% endif %}">{{ payment.get_status_display }}</span>
+                                </div>
+                            </div>
+                        {% endfor %}
                     </div>
-
-                    <button type="submit" class="btn btn-success w-100 py-3 rounded-3 fw-semibold d-flex align-items-center justify-content-center gap-2 shadow-sm" id="stkSubmitBtn">
-                        <i class="bi bi-send-fill"></i> Send STK Push to Phone
-                    </button>
-                </form>
-            </div>
-        </div>
+                {% else %}
+                    <div class="empty-state m-3">
+                        <div class="rounded-circle bg-success-subtle text-success d-inline-flex align-items-center justify-content-center mb-3" style="height:56px;width:56px"><i class="bi bi-receipt fs-4"></i></div>
+                        <h3 class="h6 fw-bold mb-1">No listing fee payments yet</h3>
+                        <p class="text-secondary small mb-0">Payment attempts for each property will appear here.</p>
+                    </div>
+                {% endif %}
+            </section>
+        </main>
     </div>
 </div>
 
-<!-- Bootstrap 5 Bundle JS -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-
 <script>
-    // Dynamically bind M-Pesa modal attributes
-    const mpesaModal = document.getElementById('mpesaModal');
-    if (mpesaModal) {
-        mpesaModal.addEventListener('show.bs.modal', function (event) {
-            const button = event.relatedTarget;
-            const propertyId = button.getAttribute('data-property-id');
-            const propertyTitle = button.getAttribute('data-property-title');
-            const stkUrl = button.getAttribute('data-stk-url');
-            
-            document.getElementById('modalPropertyId').value = propertyId;
-            document.getElementById('modalPropertyTitle').value = propertyTitle;
-            if (stkUrl) {
-                document.getElementById('stkForm').action = stkUrl;
-            }
-        });
-    }
-
-    // Interactive button state on STK push click
-    const stkForm = document.getElementById('stkForm');
-    const stkSubmitBtn = document.getElementById('stkSubmitBtn');
-    if (stkForm) {
-        stkForm.addEventListener('submit', function () {
-            stkSubmitBtn.disabled = true;
-            stkSubmitBtn.innerHTML = `
-                <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
-                <span>Sending Prompt... Check Phone PIN</span>
-            `;
-        });
-    }
+    const dashboardSidebar = document.getElementById('dashboardSidebar');
+    const dashboardMenuToggle = document.querySelector('.dashboard-mobile-toggle');
+    dashboardMenuToggle?.addEventListener('click', () => {
+        const isOpen = dashboardSidebar.classList.toggle('is-open');
+        dashboardMenuToggle.setAttribute('aria-expanded', String(isOpen));
+    });
 </script>
-
 </body>
 </html>

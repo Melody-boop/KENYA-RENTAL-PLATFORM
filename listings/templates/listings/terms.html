@@ -1,3 +1,4 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -10,11 +11,12 @@
     <style>
         body { font-family: system-ui, -apple-system, sans-serif; background-color: #f8fafc; color: #334155; }
     </style>
+    <link href="{% static 'css/styles.css' %}" rel="stylesheet">
 </head>
 <body class="py-5">
 
-<div class="container" style="max-width: 800px;">
-    <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white">
+<div class="container legal-page py-4">
+    <div class="card p-4 p-md-5 bg-white">
         
         <div class="d-flex align-items-center gap-2 mb-4">
             <div class="rounded-3 bg-success text-white px-2 py-1 fs-5">

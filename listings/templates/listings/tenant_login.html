@@ -1,0 +1,60 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tenant Sign In | KenyaRentals</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link href="{% static 'css/styles.css' %}" rel="stylesheet">
+</head>
+<body>
+<main class="auth-hero-bg d-flex align-items-center justify-content-center py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-12 col-sm-10 col-md-7 col-lg-5 col-xl-4">
+                <div class="text-center mb-4">
+                    <a href="{% url 'landing' %}" class="text-decoration-none d-inline-flex align-items-center gap-2 text-white fs-4 fw-bold">
+                        <span class="kr-brand-logo"><i class="bi bi-building-fill"></i></span> KenyaRentals
+                    </a>
+                </div>
+                <section class="auth-card p-4 p-md-5">
+                    <header class="text-center mb-4">
+                        <span class="badge bg-success-subtle text-success mb-2">TENANT ACCOUNT</span>
+                        <h1 class="h3 fw-bold mb-1">Welcome back</h1>
+                        <p class="text-muted small mb-0">Sign in to enquire about homes across Kenya.</p>
+                    </header>
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }} small" role="alert">{{ message }}</div>
+                        {% endfor %}
+                    {% endif %}
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{{ request.GET.next|default:'' }}">
+                        <div class="mb-3">
+                            <label for="tenant-email" class="form-label">Email address</label>
+                            <input id="tenant-email" type="email" name="email" class="form-control" autocomplete="email" placeholder="you@example.com" value="{{ request.POST.email|default:'' }}" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="tenant-password" class="form-label">Password</label>
+                            <input id="tenant-password" type="password" name="password" class="form-control" autocomplete="current-password" placeholder="Enter your password" required>
+                        </div>
+                        <div class="text-end mb-3">
+                            <a class="small fw-semibold" href="{% url 'tenant_password_reset' %}">Forgot password?</a>
+                        </div>
+                        <button type="submit" class="btn btn-kr-primary w-100 py-2">Sign in</button>
+                    </form>
+                    <div class="text-center border-top mt-4 pt-3">
+                        <p class="small text-muted mb-2">New to KenyaRentals?</p>
+                        <a href="{% url 'tenant_register' %}" class="fw-semibold">Create a tenant account</a>
+                    </div>
+                    <p class="text-center small text-muted mt-3 mb-0">Listing a property? <a href="{% url 'login' %}">Landlord sign in</a></p>
+                </section>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

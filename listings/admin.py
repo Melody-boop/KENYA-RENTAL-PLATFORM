@@ -49,9 +49,35 @@ class RentalHouseAdmin(admin.ModelAdmin):
 
 @admin.register(MpesaTransaction)
 class MpesaTransactionAdmin(admin.ModelAdmin):
-    list_display = ('phone_number', 'amount', 'checkout_request_id', 'status', 'created_at')
-    list_filter = ('status',)
+    list_display = (
+        'phone_number',
+        'amount',
+        'mpesa_receipt_number',
+        
+        'status',
+        'created_at',
+    )
+    list_filter = ('status', )
     search_fields = ('phone_number', 'checkout_request_id', 'mpesa_receipt_number')
+    actions = ('approve_manual_receipts',)
+
+    @admin.action(description='Approve selected manual M-PESA receipts')
+    def approve_manual_receipts(self, request, queryset):
+        approved = 0
+        for payment in queryset.filter(
+            verification_method='manual',
+            status='pending',
+            mpesa_receipt_number__isnull=False,
+        ).select_related('listing'):
+            payment.status = 'completed'
+            payment.result_desc = 'Manual receipt verified by an administrator.'
+            payment.save(update_fields=['status', 'result_desc'])
+            RentalHouse.objects.filter(pk=payment.listing_id).update(
+                is_verified=True,
+                status='ACTIVE',
+            )
+            approved += 1
+        self.message_user(request, f'{approved} manual receipt(s) approved and listing(s) verified.')
 
 
 # Unregister default User if already registered, then register safely
