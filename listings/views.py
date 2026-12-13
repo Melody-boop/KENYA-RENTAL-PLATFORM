@@ -1,3 +1,4 @@
+from .models import PasswordResetCode
 import base64
 import json
 import logging
@@ -65,9 +66,14 @@ def format_phone_number(phone):
 
 
 def landing_page_view(request):
-    """Public landing page with 2-column landlord welcome hero."""
-    return render(request, 'listings/landing.html')
+    """Public landing page with featured available properties."""
+    featured_listings = RentalHouse.objects.filter(
+        status='ACTIVE'
+    ).order_by('-created_at')[:6]
 
+    return render(request, 'listings/landing.html', {
+        'featured_listings': featured_listings
+    })
 
 def terms_of_service_view(request):
     """Displays the platform terms of service."""
@@ -81,7 +87,9 @@ def privacy_policy_view(request):
 
 def home_view(request):
     """Tenant property directory and advanced search filtering view."""
-    listings = RentalHouse.objects.filter(is_verified=True).exclude(status='OCCUPIED')
+    listings = RentalHouse.objects.filter(
+    status='ACTIVE'
+)
 
     query = request.GET.get('q', '').strip()
     county_id = request.GET.get('county')
@@ -558,7 +566,7 @@ def mpesa_callback(request):
                 paid_amount = None
 
             expected_amount = Decimal(str(payment.amount))
-            if paid_amount is None or paid_amount < expected_amount:
+            if not receipt or paid_amount is None or paid_amount != expected_amount:
                 payment.status = 'failed'
                 payment.mpesa_receipt_number = receipt
                 payment.result_desc = (
@@ -572,6 +580,7 @@ def mpesa_callback(request):
                 payment.save(update_fields=['status', 'mpesa_receipt_number', 'result_desc'])
                 RentalHouse.objects.filter(pk=payment.listing_id).update(
                     is_verified=True,
+                    is_published=True,
                     status='ACTIVE',
                 )
         elif result_code == 1032:
@@ -882,3 +891,441 @@ def profile_edit_view(request):
         'profile_form': profile_form,
         'password_form': password_form,
     })
+
+
+import random as _reset_random
+import secrets as _reset_secrets
+from django.core.mail import send_mail as _reset_send_mail
+from django.db.models import Q as _ResetQ
+from rest_framework import status as _drf_status
+from rest_framework.permissions import AllowAny as _DRFAllowAny
+from rest_framework.response import Response as _DRFResponse
+from rest_framework.views import APIView as _DRFAPIView
+
+
+def _normalize_reset_phone(raw_phone: str) -> str:
+    digits = "".join(ch for ch in (raw_phone or "") if ch.isdigit())
+    if digits.startswith("0") and len(digits) == 10:
+        return f"254{digits[1:]}"
+    return digits
+
+
+def _find_reset_user(identifier: str, channel: str):
+    UserModel = get_user_model()
+    cleaned = (identifier or "").strip()
+    if not cleaned:
+        return None, ""
+
+    if channel == PasswordResetCode.CHANNEL_PHONE:
+        norm_phone = _normalize_reset_phone(cleaned)
+        candidates = {cleaned, norm_phone}
+        if norm_phone.startswith("254") and len(norm_phone) == 12:
+            candidates.add("0" + norm_phone[3:])
+            candidates.add("+" + norm_phone)
+
+        query = _ResetQ()
+        for val in candidates:
+            if not val:
+                continue
+            if hasattr(UserModel, "phone"):
+                query |= _ResetQ(phone=val)
+            if hasattr(UserModel, "phone_number"):
+                query |= _ResetQ(phone_number=val)
+
+        if not query:
+            return None, norm_phone
+        return UserModel.objects.filter(query).first(), norm_phone
+
+    email_clean = cleaned.lower()
+    return UserModel.objects.filter(email__iexact=email_clean).first(), email_clean
+
+
+def _send_password_reset_sms(phone: str, code: str) -> None:
+    print(f"[SMS RESET] To: {phone} | Your password reset code is: {code}")
+
+
+class ForgotPasswordRequestAPIView(_DRFAPIView):
+    permission_classes = [_DRFAllowAny]
+
+    def post(self, request):
+        data = request.data or {}
+        channel_raw = (data.get("channel") or "EMAIL").strip().upper()
+        channel = (
+            PasswordResetCode.CHANNEL_PHONE
+            if channel_raw in {"PHONE", "SMS", "MPESA"}
+            else PasswordResetCode.CHANNEL_EMAIL
+        )
+        identifier = (
+            data.get("identifier")
+            or data.get("email")
+            or data.get("phone")
+            or data.get("phone_number")
+            or ""
+        ).strip()
+
+        if not identifier:
+            return _DRFResponse(
+                {"detail": "Please enter your email address or phone number."},
+                status=_drf_status.HTTP_400_BAD_REQUEST,
+            )
+
+        user, destination = _find_reset_user(identifier, channel)
+
+        neutral_msg = (
+            f"If an account matches {destination or identifier}, a reset "
+            f"{'code' if channel == PasswordResetCode.CHANNEL_PHONE else 'link and code'} has been sent."
+        )
+
+        if not user:
+            return _DRFResponse({"detail": neutral_msg}, status=_drf_status.HTTP_200_OK)
+
+        PasswordResetCode.objects.filter(user=user, is_used=False).update(is_used=True)
+
+        code = f"{_reset_random.randint(100000, 999999)}"
+        token = _reset_secrets.token_urlsafe(32)
+        reset_record = PasswordResetCode.objects.create(
+            user=user,
+            channel=channel,
+            destination=destination or getattr(user, "email", ""),
+            code=code,
+            token=token,
+        )
+
+        frontend_base = getattr(settings, "FRONTEND_URL", "http://localhost:5173").rstrip("/")
+        reset_link = (
+            f"{frontend_base}/reset-password?token={token}"
+            f"&email={getattr(user, 'email', '')}"
+        )
+
+        if channel == PasswordResetCode.CHANNEL_PHONE:
+            _send_password_reset_sms(reset_record.destination, code)
+        else:
+            recipient = getattr(user, "email", "") or destination
+            if recipient:
+                _reset_send_mail(
+                    subject="Reset your password",
+                    message=(
+                        f"Use this 6-digit verification code to reset your password: {code}\n"
+                        f"Or open this reset link:\n{reset_link}\n\n"
+                        f"This code and link expire in 15 minutes."
+                    ),
+                    from_email=getattr(
+                        settings, "DEFAULT_FROM_EMAIL", "noreply@example.com"
+                    ),
+                    recipient_list=[recipient],
+                    fail_silently=True,
+                )
+
+        payload = {
+            "detail": neutral_msg,
+            "channel": channel,
+            "destination": reset_record.destination,
+            "token": token,
+        }
+        if settings.DEBUG:
+            payload["debug_code"] = code
+            payload["debug_reset_link"] = reset_link
+
+        return _DRFResponse(payload, status=_drf_status.HTTP_200_OK)
+
+
+class ResetPasswordConfirmAPIView(_DRFAPIView):
+    permission_classes = [_DRFAllowAny]
+
+    def post(self, request):
+        data = request.data or {}
+        token = (data.get("token") or "").strip()
+        code = (data.get("code") or "").strip()
+        identifier = (
+            data.get("identifier")
+            or data.get("email")
+            or data.get("phone")
+            or ""
+        ).strip()
+        new_password = data.get("new_password") or data.get("password") or ""
+        confirm_password = data.get("confirm_password") or data.get("password_confirm")
+
+        if not new_password or len(new_password) < 6:
+            return _DRFResponse(
+                {"new_password": ["Password must be at least 6 characters."]},
+                status=_drf_status.HTTP_400_BAD_REQUEST,
+            )
+
+        if confirm_password is not None and new_password != confirm_password:
+            return _DRFResponse(
+                {"confirm_password": ["Passwords do not match."]},
+                status=_drf_status.HTTP_400_BAD_REQUEST,
+            )
+
+        record = None
+        if token:
+            record = PasswordResetCode.objects.filter(token=token, is_used=False).first()
+        elif code and identifier:
+            norm_phone = _normalize_reset_phone(identifier)
+            record = (
+                PasswordResetCode.objects.filter(
+                    code=code,
+                    is_used=False,
+                )
+                .filter(
+                    _ResetQ(destination__iexact=identifier)
+                    | _ResetQ(destination=norm_phone)
+                    | _ResetQ(user__email__iexact=identifier)
+                )
+                .first()
+            )
+
+        if not record or record.is_expired:
+            return _DRFResponse(
+                {
+                    "detail": "Invalid or expired reset code/link. Please request a new one."
+                },
+                status=_drf_status.HTTP_400_BAD_REQUEST,
+            )
+
+        user = record.user
+        user.set_password(new_password)
+        user.save()
+
+        record.is_used = True
+        record.save(update_fields=["is_used"])
+
+        return _DRFResponse(
+            {
+                "detail": "Password has been reset successfully. You can now sign in."
+            },
+            status=_drf_status.HTTP_200_OK,
+        )
+
+
+from django.contrib.auth import authenticate as _auth_authenticate
+from django.db import IntegrityError as _AuthIntegrityError
+from rest_framework.permissions import IsAuthenticated as _DRFIsAuthenticated
+from rest_framework_simplejwt.tokens import RefreshToken as _JWT_RefreshToken
+
+
+def _serialize_auth_user(user, full_name: str = "", phone: str = "") -> dict:
+    resolved_name = (
+        full_name
+        or getattr(user, "full_name", "")
+        or f"{getattr(user, 'first_name', '')} {getattr(user, 'last_name', '')}".strip()
+        or getattr(user, "username", "")
+    )
+    resolved_phone = (
+        phone
+        or getattr(user, "phone", "")
+        or getattr(user, "phone_number", "")
+        or ""
+    )
+    return {
+        "id": str(user.pk),
+        "email": getattr(user, "email", ""),
+        "username": getattr(user, "username", ""),
+        "full_name": resolved_name,
+        "phone": resolved_phone,
+        "phone_number": resolved_phone,
+        "role": getattr(user, "role", "LANDLORD"),
+    }
+
+class RegisterAPIView(_DRFAPIView):
+    permission_classes = [_DRFAllowAny]
+    authentication_classes = []
+
+    def post(self, request):
+        UserModel = get_user_model()
+        data = request.data or {}
+
+        # Get registration details
+        email = (data.get("email") or "").strip().lower()
+        password = data.get("password") or ""
+        password_confirm = data.get("password_confirm")
+        full_name = (
+            data.get("full_name") or data.get("name") or ""
+        ).strip()
+
+        phone = _normalize_reset_phone(
+            data.get("phone") or data.get("phone_number") or ""
+        )
+
+        role = (data.get("role") or "LANDLORD").strip().upper()
+
+        # Validate required fields
+        if not email or not password or not full_name or not phone:
+            return _DRFResponse(
+                {"detail": "Name, email, phone and password are required."},
+                status=_drf_status.HTTP_400_BAD_REQUEST,
+            )
+
+        # Validate password confirmation
+        if password_confirm is not None and password != password_confirm:
+            return _DRFResponse(
+                {"password_confirm": ["Passwords do not match."]},
+                status=_drf_status.HTTP_400_BAD_REQUEST,
+            )
+
+        if len(password) < 6:
+            return _DRFResponse(
+                {"password": ["Password must be at least 6 characters."]},
+                status=_drf_status.HTTP_400_BAD_REQUEST,
+            )
+
+        # Validate Kenyan phone number
+        if not re.fullmatch(r"254[17]\d{8}", phone):
+            return _DRFResponse(
+                {"phone": ["Enter a valid Kenyan phone number."]},
+                status=_drf_status.HTTP_400_BAD_REQUEST,
+            )
+
+        # Validate account role
+        if role not in ("LANDLORD", "TENANT"):
+            return _DRFResponse(
+                {"role": ["Invalid account role."]},
+                status=_drf_status.HTTP_400_BAD_REQUEST,
+            )
+
+        # Check existing email
+        if UserModel.objects.filter(email__iexact=email).exists():
+            return _DRFResponse(
+                {"email": ["An account with this email already exists."]},
+                status=_drf_status.HTTP_400_BAD_REQUEST,
+            )
+
+        # Check existing phone number
+        if UserModel.objects.filter(phone_number=phone).exists():
+            return _DRFResponse(
+                {"phone": ["An account with this phone number already exists."]},
+                status=_drf_status.HTTP_400_BAD_REQUEST,
+            )
+
+        # Generate a unique username
+        base_username = (
+            data.get("username") or email.split("@")[0]
+        ).strip()
+
+        candidate = base_username
+        suffix = 1
+
+        while UserModel.objects.filter(
+            username__iexact=candidate
+        ).exists():
+            candidate = f"{base_username}_{suffix}"
+            suffix += 1
+
+        # Split full name
+        name_parts = full_name.split(" ", 1)
+
+        # Create all user fields together.
+        # This prevents the unique phone_number blank-value error.
+        create_kwargs = {
+            "username": candidate,
+            "email": email,
+            "password": password,
+            "full_name": full_name,
+            "first_name": name_parts[0],
+            "last_name": name_parts[1] if len(name_parts) > 1 else "",
+            "phone": phone,
+            "phone_number": phone,
+            "role": role,
+            "is_landlord": role == "LANDLORD",
+            "is_tenant": role == "TENANT",
+        }
+
+        try:
+            user = UserModel.objects.create_user(**create_kwargs)
+
+        except _AuthIntegrityError:
+            return _DRFResponse(
+                {"detail": "An account with those details already exists."},
+                status=_drf_status.HTTP_400_BAD_REQUEST,
+            )
+
+        except Exception:
+            logger.exception("Registration failed.")
+
+            return _DRFResponse(
+                {"detail": "Registration failed. Please try again."},
+                status=_drf_status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
+
+        # Generate JWT tokens
+        refresh = _JWT_RefreshToken.for_user(user)
+
+        return _DRFResponse(
+            {
+                "access": str(refresh.access_token),
+                "refresh": str(refresh),
+                "user": _serialize_auth_user(
+                    user,
+                    full_name=full_name,
+                    phone=phone,
+                ),
+            },
+            status=_drf_status.HTTP_201_CREATED,
+        )
+
+class LoginAPIView(_DRFAPIView):
+    permission_classes = [_DRFAllowAny]
+    authentication_classes = []
+
+    def post(self, request):
+        UserModel = get_user_model()
+        data = request.data or {}
+        identifier = (
+            data.get("email") or data.get("phone") or data.get("username") or ""
+        ).strip()
+        password = data.get("password") or ""
+
+        if not identifier or not password:
+            return _DRFResponse(
+                {"detail": "Email and password are required."},
+                status=_drf_status.HTTP_400_BAD_REQUEST,
+            )
+
+        user = None
+        if "@" in identifier:
+            matched = UserModel.objects.filter(email__iexact=identifier).first()
+            if matched and matched.check_password(password) and matched.is_active:
+                user = matched
+        else:
+            norm_phone = _normalize_reset_phone(identifier)
+            q = _ResetQ()
+            if hasattr(UserModel, "phone"):
+                q |= _ResetQ(phone=identifier) | _ResetQ(phone=norm_phone)
+            if hasattr(UserModel, "phone_number"):
+                q |= _ResetQ(phone_number=identifier) | _ResetQ(phone_number=norm_phone)
+            if hasattr(UserModel, "username"):
+                q |= _ResetQ(username__iexact=identifier)
+            if q:
+                matched = UserModel.objects.filter(q).first()
+                if matched and matched.check_password(password) and matched.is_active:
+                    user = matched
+
+        if user is None:
+            username_field = getattr(UserModel, "USERNAME_FIELD", "username")
+            if username_field != "username" or hasattr(UserModel, "username"):
+                user = _auth_authenticate(
+                    request, **{username_field: identifier}, password=password
+                )
+
+        if user is None:
+            return _DRFResponse(
+                {"detail": "Invalid credentials."},
+                status=_drf_status.HTTP_401_UNAUTHORIZED,
+            )
+
+        refresh = _JWT_RefreshToken.for_user(user)
+        return _DRFResponse(
+            {
+                "access": str(refresh.access_token),
+                "refresh": str(refresh),
+                "user": _serialize_auth_user(user),
+            },
+            status=_drf_status.HTTP_200_OK,
+        )
+class CurrentUserAPIView(_DRFAPIView):
+    permission_classes = [_DRFIsAuthenticated]
+
+    def get(self, request):
+        return _DRFResponse(
+            _serialize_auth_user(request.user), status=_drf_status.HTTP_200_OK
+        )

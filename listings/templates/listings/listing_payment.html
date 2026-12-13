@@ -3,324 +3,154 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Listing Payment | KenyaRentals</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Review Listing Fee | KenyaRentals</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="{% static 'css/styles.css' %}" rel="stylesheet">
     <style>
-        html, body {
-            background: #f7f9f8;
-            color: #202a28;
-            font-family: 'Inter', sans-serif;
-            max-width: 100%;
-            overflow-x: clip;
-        }
-        .payment-shell {
-            max-width: 980px;
-            margin: 0 auto;
-            padding: 1.5rem 1rem 2.5rem;
-        }
-        .payment-card {
-            background: #ffffff;
-            border: 1px solid #e6ece9;
-            border-radius: 12px;
-            box-shadow: 0 2px 10px rgba(23, 45, 36, 0.04);
-        }
-        .fee-banner {
-            background: #f1f8f5;
-            border: 1px solid #cce7da;
-            border-radius: 10px;
-            padding: 1rem;
-        }
-        .payment-security {
-            color: #5c6a64;
-            font-size: 0.8rem;
-        }
+        body { background: #f7f9f8; }
+        .payment-wrap { max-width: 1080px; }
+        .payment-grid { display: grid; gap: 1.15rem; grid-template-columns: minmax(0, 1.45fr) minmax(280px, 0.8fr); }
+        .payment-panel { background: #fff; border: 1px solid #dce5e1; border-radius: 9px; box-shadow: 0 2px 8px rgba(22,46,37,.045); }
+        .payment-panel-head { border-bottom: 1px solid #e8eeeb; padding: 1.15rem 1.3rem; }
+        .payment-panel-body { padding: 1.25rem 1.3rem; }
+        .payment-eyebrow { color: #078f62; font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+        .payment-title { color: #17352f; font-size: 1.7rem; font-weight: 700; margin: .35rem 0; }
+        .fee-amount { color: #056b4b; font-size: 2rem; font-weight: 700; line-height: 1; }
+        .fee-callout { background: #eff8f3; border: 1px solid #d5ebdf; border-radius: 8px; padding: 1rem; }
+        .payment-status { border-radius: 8px; padding: .8rem 1rem; }
+        .review-image { aspect-ratio: 16 / 9; background: #edf2ef; border-radius: 7px; object-fit: cover; width: 100%; }
+        .review-facts { display: grid; gap: .75rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .review-fact-label { color: #74817b; font-size: .72rem; }
+        .review-fact-value { color: #24352e; font-size: .88rem; font-weight: 600; }
+        .payment-security { color: #64716c; font-size: .78rem; }
+        @media (max-width: 767.98px) { .payment-grid { grid-template-columns: 1fr; } .payment-title { font-size: 1.45rem; } }
     </style>
 </head>
 <body>
-<nav class="navbar navbar-expand-lg bg-white border-bottom sticky-top">
-    <div class="container">
-        <a class="navbar-brand fw-bold d-flex align-items-center gap-2 text-dark" href="{% url 'home' %}">
-            <span class="kr-brand-logo"><i class="bi bi-building-fill"></i></span>
-            <span>KenyaRentals</span>
-        </a>
-        <div class="d-flex align-items-center gap-2 flex-wrap">
-            <a href="{% url 'landlord_dashboard' %}" class="btn btn-outline-secondary btn-sm">
-                <i class="bi bi-grid-1x2 me-1" aria-hidden="true"></i> Dashboard
-            </a>
-            <a href="{% url 'listing_detail' house.pk %}" class="btn btn-outline-secondary btn-sm">
-                <i class="bi bi-eye me-1" aria-hidden="true"></i> View Listing
-            </a>
-        </div>
+<nav class="navbar kr-navbar sticky-top py-3">
+    <div class="container payment-wrap">
+        <a class="navbar-brand d-flex align-items-center gap-2 fw-bold text-dark" href="{% url 'landlord_dashboard' %}"><span class="kr-brand-logo"><i class="bi bi-building-fill"></i></span> KenyaRentals</a>
+        <a href="{% url 'landlord_dashboard' %}#my-properties" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i> My Properties</a>
     </div>
 </nav>
+<main class="container payment-wrap py-4 py-lg-5">
+    {% if messages %}{% for message in messages %}<div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">{{ message }}<button class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>{% endfor %}{% endif %}
+    <header class="mb-4">
+        <span class="payment-eyebrow">Review & publication</span>
+        <h1 class="payment-title">Review your property listing</h1>
+        <p class="text-secondary mb-0">Confirm the property details and complete its one-time publication fee.</p>
+    </header>
 
-<main class="payment-shell">
-    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
-        <div>
-            <div class="text-uppercase fw-bold small text-success" style="letter-spacing: 0.06em;">Publication Fee</div>
-            <h1 class="h4 fw-bold mb-1">{{ house.title }}</h1>
-            <p class="text-muted small mb-0">
-                {% if house.neighborhood %}{{ house.neighborhood.name }}{% endif %}{% if house.neighborhood and house.town %}, {% endif %}{% if house.town %}{{ house.town.name }}{% endif %}{% if house.town and house.town.county %}, {{ house.town.county.name }}{% endif %}
-                &bull; Monthly rent: <strong>KSh {{ house.monthly_rent|floatformat:0 }}</strong>
-            </p>
-        </div>
-        <div>
-            {% if house.is_verified %}
-                <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2">
-                    <i class="bi bi-patch-check-fill me-1" aria-hidden="true"></i> Verified &amp; Published
-                </span>
-            {% else %}
-                <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle px-3 py-2">
-                    <i class="bi bi-hourglass-split me-1" aria-hidden="true"></i> Unpublished
-                </span>
-            {% endif %}
-        </div>
-    </div>
-
-    {% if messages %}
-        {% for message in messages %}
-            <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show border-0 shadow-sm rounded-3 mb-3" role="alert">
-                {{ message }}
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-            </div>
-        {% endfor %}
-    {% endif %}
-
-    <div class="row g-4">
-        <div class="col-12 col-lg-7">
-            <section class="payment-card p-4" aria-label="M-Pesa payment checkout">
-                <h2 class="h5 fw-bold mb-3">Pay via M-Pesa STK Push</h2>
-
-                <div class="fee-banner mb-3 d-flex align-items-center justify-content-between flex-wrap gap-2">
-                    <div>
-                        <div class="small text-muted">One-time listing verification fee</div>
-                        <div class="fs-4 fw-bold text-success">KSh {{ listing_fee|default:100 }}</div>
-                    </div>
-                    <div class="text-end small text-muted">
-                        <div>Charged once per property</div>
-                        <div>Not tenant rent</div>
-                    </div>
+    <div class="payment-grid">
+        <section class="payment-panel" aria-labelledby="review-heading">
+            <div class="payment-panel-head"><h2 id="review-heading" class="h6 fw-bold mb-0">Listing review</h2></div>
+            <div class="payment-panel-body">
+                {% if house.image %}<img class="review-image mb-3" src="{{ house.image.url }}" alt="{{ house.title }}">
+                {% elif house.photos.all %}<img class="review-image mb-3" src="{{ house.photos.first.image.url }}" alt="{{ house.title }}">
+                {% endif %}
+                <h3 class="h5 fw-bold text-dark mb-1">{{ house.title }}</h3>
+                <p class="text-muted small mb-3">{{ house.get_housing_type_display }}{% if house.neighborhood %} · {{ house.neighborhood.name }}{% endif %}{% if house.town %}, {{ house.town.name }}{% endif %}{% if house.town.county %}, {{ house.town.county.name }} County{% endif %}</p>
+                <div class="review-facts">
+                    <div><div class="review-fact-label">Monthly rent (tenant rent)</div><div class="review-fact-value">KSh {{ house.monthly_rent|floatformat:2 }} / month</div></div>
+                    {% if house.bedrooms != None %}<div><div class="review-fact-label">Bedrooms</div><div class="review-fact-value">{{ house.bedrooms }}</div></div>{% endif %}
+                    {% if house.bathrooms != None %}<div><div class="review-fact-label">Bathrooms</div><div class="review-fact-value">{{ house.bathrooms }}</div></div>{% endif %}
+                    {% if house.security_deposit != None %}<div><div class="review-fact-label">Security deposit</div><div class="review-fact-value">KSh {{ house.security_deposit|floatformat:2 }}</div></div>{% endif %}
                 </div>
+                {% if house.description %}<p class="text-secondary small mt-3 mb-0" style="white-space:pre-line">{{ house.description }}</p>{% endif %}
+                <a class="small d-inline-block mt-3" href="{% url 'edit_listing' house.pk %}"><i class="bi bi-pencil me-1"></i>Review or edit listing details</a>
+            </div>
+        </section>
 
+        <aside class="payment-panel" aria-labelledby="fee-heading">
+            <div class="payment-panel-head"><h2 id="fee-heading" class="h6 fw-bold mb-0">M-Pesa publication fee</h2></div>
+            <div class="payment-panel-body">
                 {% if house.is_verified %}
-                    <div class="alert alert-success border-0 rounded-3 mb-0">
-                        <div class="fw-semibold mb-1"><i class="bi bi-check-circle-fill me-1" aria-hidden="true"></i> Payment Confirmed</div>
-                        <p class="small mb-2">This property is verified and visible to tenants.</p>
-                        <a href="{% url 'landlord_dashboard' %}" class="btn btn-kr-primary btn-sm">Back to Dashboard</a>
-                    </div>
+                    <div class="payment-status alert alert-success mb-3" role="status"><i class="bi bi-check-circle-fill me-1"></i> Payment verified. This property is published.</div>
+                    <a href="{% url 'listing_detail' house.pk %}" class="btn btn-kr-primary w-100">View published property</a>
                 {% else %}
-                    {% if latest_payment and latest_payment.status == 'pending' and latest_payment.checkout_request_id %}
-                        <div id="mpesa-pending-box"
-                             class="alert alert-warning border-0 rounded-3 mb-3"
-                             data-status-url="{% url 'check_mpesa_status' pk=house.pk checkout_request_id=latest_payment.checkout_request_id %}"
-                             data-created-ts="{{ latest_payment.created_at.timestamp }}">
-                            <div class="d-flex align-items-start gap-2">
-                                <div class="spinner-border spinner-border-sm text-warning-emphasis mt-1" role="status" aria-hidden="true"></div>
-                                <div class="flex-grow-1 min-w-0">
-                                    <div class="d-flex justify-content-between align-items-center gap-2 flex-wrap">
-                                        <div class="fw-semibold" id="mpesa-status-heading">Waiting for M-Pesa confirmation</div>
-                                        <span class="badge bg-dark text-white" id="mpesa-countdown-badge">90s left</span>
-                                    </div>
-                                    <p class="small mb-1 text-break" id="mpesa-status-desc">
-                                        {{ latest_payment.result_desc|default:"STK prompt sent; enter your M-Pesa PIN within 90 seconds." }}
-                                    </p>
-                                    <div class="small text-muted text-break">
-                                        Phone: <strong>{{ latest_payment.phone_number }}</strong> &bull; Ref: <code>{{ latest_payment.checkout_request_id }}</code>
-                                    </div>
-                                    <p class="payment-security mt-2 mb-2">
-                                        <i class="bi bi-shield-lock me-1" aria-hidden="true"></i>Waiting for Safaricom’s verified payment callback. This page cannot approve the listing on its own.
-                                    </p>
-                                    <div class="d-flex align-items-center gap-2 flex-wrap">
-                                        <button type="button" id="check-now-btn" class="btn btn-outline-dark btn-sm">
-                                            <i class="bi bi-arrow-repeat me-1" aria-hidden="true"></i> Check status now
-                                        </button>
-                                        <form method="post" action="{% url 'cancel_mpesa_payment' pk=house.pk checkout_request_id=latest_payment.checkout_request_id %}" class="d-inline m-0">
-                                            {% csrf_token %}
-                                            <button type="submit" class="btn btn-outline-danger btn-sm">
-                                                <i class="bi bi-x-circle me-1" aria-hidden="true"></i> Cancel pending request
-                                            </button>
-                                        </form>
-                                    </div>
-                                </div>
-                            </div>
+                    <div class="fee-callout mb-3">
+                        <div class="small text-success fw-semibold mb-2">ONE-TIME FEE FOR THIS LISTING</div>
+                        <div class="fee-amount">KSh 100</div>
+                        <p class="small text-secondary mt-2 mb-0">This fee publishes this property only. It is not monthly rent and does not collect tenant rent.</p>
+                    </div>
+                    {% if latest_payment and latest_payment.status == 'pending' %}
+                        <div id="paymentStatus" class="payment-status alert alert-info small mb-3" role="status" data-status-url="{% url 'check_mpesa_status' house.pk latest_payment.checkout_request_id %}">
+                            <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>{{ latest_payment.result_desc|default:'Payment request is processing. Check your phone and enter your M-Pesa PIN.' }}
                         </div>
-                    {% elif latest_payment and latest_payment.status in 'failed,timeout,cancelled' %}
-                        <div class="alert {% if latest_payment.status == 'cancelled' %}alert-secondary{% else %}alert-danger{% endif %} border-0 rounded-3 mb-3" role="alert">
-                            <div class="fw-semibold mb-1">
-                                {% if latest_payment.status == 'cancelled' %}
-                                    <i class="bi bi-slash-circle me-1" aria-hidden="true"></i> Payment Cancelled
-                                {% elif latest_payment.status == 'timeout' %}
-                                    <i class="bi bi-clock-history me-1" aria-hidden="true"></i> 90-Second Payment Window Expired
-                                {% else %}
-                                    <i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i> Payment Failed
-                                {% endif %}
-                            </div>
-                            <p class="small mb-2 text-break">
-                                {{ latest_payment.result_desc|default:"Initiate payment again or paste your M-Pesa confirmation SMS." }}
-                            </p>
-                            <div class="d-flex align-items-center gap-2 flex-wrap">
-                                <a href="{% url 'verify_manual_mpesa_page' house.pk %}" class="btn btn-dark btn-sm">
-                                    <i class="bi bi-chat-left-text me-1" aria-hidden="true"></i> Paste M-Pesa SMS
-                                </a>
-                                <span class="small text-muted">or send a new prompt below</span>
-                            </div>
-                        </div>
+                        <p class="payment-security mb-0"><i class="bi bi-shield-lock me-1"></i>Waiting for Safaricom’s verified payment callback. This page cannot approve the listing on its own.</p>
+                    {% else %}
+                        {% if latest_payment and latest_payment.status == 'completed' %}
+                            <div class="payment-status alert alert-success small" role="status">Payment confirmed by M-Pesa.</div>
+                        {% elif latest_payment %}
+                            <div class="payment-status alert alert-warning small" role="status">{{ latest_payment.result_desc|default:'The previous payment did not complete.' }} You can retry the KSh 100 listing fee.</div>
+                        {% endif %}
+                        <form method="post" action="{% url 'listing_detail' house.pk %}">
+                            {% csrf_token %}
+                            <label for="payment-phone" class="form-label">M-Pesa phone number</label>
+                            <input id="payment-phone" type="tel" name="phone_number" class="form-control mb-3" placeholder="254712345678" value="{{ request.user.phone_number|default:'' }}" pattern="254[17][0-9]{8}" required>
+                            <button type="submit" class="btn btn-kr-primary w-100"><i class="bi bi-phone me-1"></i>{% if latest_payment %}Retry KSh 100 M-Pesa payment{% else %}Pay KSh 100 listing fee{% endif %}</button>
+                        </form>
+                        <p class="payment-security mt-3 mb-0"><i class="bi bi-shield-lock me-1"></i>Your M-Pesa PIN is entered only on your phone. The listing publishes only after backend callback verification.</p>
                     {% endif %}
-
-                    <form method="post" action="{% url 'listing_detail' house.pk %}" class="mt-2">
-                        {% csrf_token %}
-                        <div class="mb-3">
-                            <label for="id_phone_number" class="form-label fw-semibold small">M-Pesa Phone Number</label>
-                            <input type="tel"
-                                   name="phone_number"
-                                   id="id_phone_number"
-                                   class="form-control"
-                                   value="{{ request.user.phone_number|default:'' }}"
-                                   placeholder="e.g. 254712345678 or 0712345678"
-                                   required>
-                            <div class="form-text">Enter the Safaricom number that will approve the KSh {{ listing_fee|default:100 }} prompt within 90 seconds.</div>
-                        </div>
-
-                        <button type="submit" class="btn btn-kr-primary w-100 py-2">
-                            <i class="bi bi-phone me-1" aria-hidden="true"></i> Send M-Pesa Prompt (KSh {{ listing_fee|default:100 }})
-                        </button>
-                    </form>
-
-                    <div class="mt-3 pt-3 border-top d-flex align-items-center justify-content-between flex-wrap gap-2">
-                        <span class="small text-muted">Paid via SMS or prompt didn't complete?</span>
-                        <a href="{% url 'verify_manual_mpesa_page' house.pk %}" class="btn btn-link btn-sm p-0 text-decoration-none">
-                            Paste M-Pesa SMS for review
-                        </a>
-                    </div>
-
-                    <p class="payment-security mt-3 mb-0">
-                        <i class="bi bi-shield-lock me-1" aria-hidden="true"></i>Your M-Pesa PIN is entered only on your phone. The listing publishes only after backend callback verification.
-                    </p>
                 {% endif %}
-            </section>
-        </div>
-
-        <div class="col-12 col-lg-5">
-            <section class="payment-card p-4" aria-label="Payment history for this listing">
-                <h2 class="h6 fw-bold mb-3">Payment Attempts</h2>
-                {% if payment_history %}
-                    <div class="list-group list-group-flush">
-                        {% for tx in payment_history %}
-                            <div class="list-group-item px-0 py-3">
-                                <div class="d-flex justify-content-between align-items-start gap-2">
-                                    <div class="min-w-0">
-                                        <div class="fw-semibold small">KSh {{ tx.amount|floatformat:0 }} &bull; {{ tx.phone_number }}</div>
-                                        <div class="small text-muted text-break">
-                                            {{ tx.mpesa_receipt_number|default:tx.checkout_request_id|default:"Manual SMS" }}
-                                        </div>
-                                        {% if tx.result_desc %}
-                                            <div class="small text-muted mt-1 text-break">{{ tx.result_desc }}</div>
-                                        {% endif %}
-                                    </div>
-                                    <span class="badge flex-shrink-0 {% if tx.status == 'completed' %}bg-success-subtle text-success{% elif tx.status == 'pending' %}bg-warning-subtle text-warning-emphasis{% elif tx.status == 'cancelled' %}bg-secondary-subtle text-secondary{% else %}bg-danger-subtle text-danger{% endif %}">
-                                        {{ tx.get_status_display }}
-                                    </span>
-                                </div>
-                                <div class="small text-muted mt-1">{{ tx.created_at|date:"M j, Y H:i" }}</div>
-                            </div>
-                        {% endfor %}
-                    </div>
-                {% else %}
-                    <p class="text-muted small mb-0">No payment attempts recorded for this listing yet.</p>
-                {% endif %}
-            </section>
-        </div>
+            </div>
+        </aside>
     </div>
+
+    <section class="payment-panel mt-4" aria-labelledby="history-heading">
+        <div class="payment-panel-head"><h2 id="history-heading" class="h6 fw-bold mb-0">Payment history for this property</h2></div>
+        {% if payment_history %}
+            <div class="table-responsive px-3 py-2">
+                <table class="table align-middle mb-0">
+                    <thead><tr><th>Property</th><th>Fee</th><th>M-Pesa reference</th><th>Date</th><th>Status</th></tr></thead>
+                    <tbody>{% for payment in payment_history %}<tr>
+                        <td>{{ payment.listing.title }}</td>
+                        <td>KSh {{ payment.amount|floatformat:2 }}</td>
+                        <td>{{ payment.mpesa_receipt_number|default:payment.checkout_request_id|default:'Awaiting reference' }}</td>
+                        <td>{{ payment.created_at|date:'M j, Y H:i' }}</td>
+                        <td><span class="badge {% if payment.status == 'completed' %}bg-success-subtle text-success{% elif payment.status == 'pending' %}bg-warning-subtle text-warning{% else %}bg-danger-subtle text-danger{% endif %}">{{ payment.get_status_display }}</span></td>
+                    </tr>{% endfor %}</tbody>
+                </table>
+            </div>
+        {% else %}<div class="p-3 text-muted small">No M-Pesa listing fee attempts have been made for this property.</div>{% endif %}
+    </section>
 </main>
-
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+{% if latest_payment and latest_payment.status == 'pending' %}
 <script>
-(function () {
-    const pendingBox = document.getElementById('mpesa-pending-box');
-    if (!pendingBox) return;
-
-    const TIMEOUT_SECONDS = 90;
-    const statusUrl = pendingBox.dataset.statusUrl;
-    const createdTs = Number(pendingBox.dataset.createdTs || 0);
-    const statusDesc = document.getElementById('mpesa-status-desc');
-    const statusHeading = document.getElementById('mpesa-status-heading');
-    const countdownBadge = document.getElementById('mpesa-countdown-badge');
-    const checkNowBtn = document.getElementById('check-now-btn');
-    let pollTimer = null;
-    let countdownTimer = null;
-    let expiredTriggered = false;
-
-    function stopTimers() {
-        if (pollTimer) clearInterval(pollTimer);
-        if (countdownTimer) clearInterval(countdownTimer);
-    }
-
-    async function pollStatus() {
-        if (!statusUrl) return;
-        try {
-            const resp = await fetch(statusUrl, {
-                headers: { 'X-Requested-With': 'XMLHttpRequest' },
-                credentials: 'same-origin'
-            });
-            if (!resp.ok) return;
-            const data = await resp.json();
-
-            if (data.result_desc && statusDesc) {
-                statusDesc.textContent = data.result_desc;
-            }
-
-            if (data.status !== 'pending') {
-                stopTimers();
-                if (statusHeading) {
-                    statusHeading.textContent = data.status === 'completed'
-                        ? 'Payment confirmed — refreshing...'
-                        : 'Payment status updated — refreshing...';
-                }
-                window.location.reload();
-            }
-        } catch (err) {
-            // Transient network error while polling; next interval will retry
-        }
-    }
-
-    function updateCountdown() {
-        if (!createdTs) return;
-        const elapsedSeconds = Math.floor(Date.now() / 1000 - createdTs);
-        const remaining = Math.max(0, TIMEOUT_SECONDS - elapsedSeconds);
-
-        if (countdownBadge) {
-            countdownBadge.textContent = remaining + 's left';
-        }
-
-        if (remaining <= 0 && !expiredTriggered) {
-            expiredTriggered = true;
-            if (countdownBadge) {
-                countdownBadge.textContent = 'Expired';
-            }
-            if (statusHeading) {
-                statusHeading.textContent = '90-second payment window expired';
-            }
-            if (statusDesc) {
-                statusDesc.textContent = 'Initiate payment again or paste your M-Pesa confirmation SMS.';
-            }
-            pollStatus().finally(() => {
-                setTimeout(() => {
-                    stopTimers();
+    (() => {
+        const statusBox = document.getElementById('paymentStatus');
+        const statusUrl = statusBox?.dataset.statusUrl;
+        if (!statusBox || !statusUrl) return;
+        const poll = async () => {
+            try {
+                const response = await fetch(statusUrl, {headers: {'X-Requested-With': 'XMLHttpRequest'}});
+                if (!response.ok) return;
+                const payment = await response.json();
+                if (payment.status === 'completed' || payment.listing_verified) {
                     window.location.reload();
-                }, 1200);
-            });
-        }
-    }
-
-    checkNowBtn?.addEventListener('click', pollStatus);
-    updateCountdown();
-    countdownTimer = setInterval(updateCountdown, 1000);
-    pollTimer = setInterval(pollStatus, 4000);
-})();
+                    return;
+                }
+                const descriptions = {
+                    pending: 'Payment request is processing. Check your phone and enter your M-Pesa PIN.',
+                    cancelled: 'You cancelled the M-Pesa request. You can retry the listing fee.',
+                    timeout: 'The prompt timed out or the phone was unreachable. You can retry.',
+                    failed: 'The payment did not complete. You can retry the listing fee.'
+                };
+                statusBox.className = `payment-status alert ${payment.status === 'pending' ? 'alert-info' : 'alert-warning'} small mb-3`;
+                statusBox.textContent = payment.result_desc || descriptions[payment.status] || descriptions.pending;
+                if (payment.status !== 'pending') window.location.reload();
+                else window.setTimeout(poll, 4000);
+            } catch (error) {
+                window.setTimeout(poll, 8000);
+            }
+        };
+        window.setTimeout(poll, 3000);
+    })();
 </script>
+{% endif %}
 </body>
 </html>

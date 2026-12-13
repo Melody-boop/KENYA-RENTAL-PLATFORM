@@ -209,7 +209,8 @@ class RentalHouse(models.Model):
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='PENDING')
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
-
+    is_published = models.BooleanField(default=True)
+    is_taken = models.BooleanField(default=False)
     class Meta:
         ordering = ['-created_at']
 
@@ -275,3 +276,73 @@ class MpesaTransaction(models.Model):
 
     def __str__(self):
         return f"{self.mpesa_receipt_number or self.checkout_request_id or self.pk} - {self.status}"
+
+class PasswordResetCode(models.Model):
+    CHANNEL_EMAIL = "EMAIL"
+    CHANNEL_PHONE = "PHONE"
+
+    CHANNEL_CHOICES = [
+        (CHANNEL_EMAIL, "Email"),
+        (CHANNEL_PHONE, "Phone"),
+    ]
+
+    id = models.UUIDField(
+        primary_key=True,
+        default=uuid.uuid4,
+        editable=False,
+    )
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="password_reset_codes",
+    )
+    channel = models.CharField(max_length=10, choices=CHANNEL_CHOICES)
+    destination = models.CharField(max_length=255)
+    code = models.CharField(max_length=12)
+    token = models.CharField(max_length=64, unique=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    expires_at = models.DateTimeField()
+    is_used = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+class ViewingInquiry(models.Model):
+    STATUS_CHOICES = [
+        ("NEW", "New"),
+        ("CONTACTED", "Contacted"),
+        ("SCHEDULED", "Viewing Scheduled"),
+        ("CLOSED", "Closed"),
+    ]
+
+    id = models.UUIDField(
+        primary_key=True,
+        default=uuid.uuid4,
+        editable=False,
+    )
+    listing = models.ForeignKey(
+        "RentalHouse",
+        on_delete=models.CASCADE,
+        related_name="inquiries",
+    )
+    tenant = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        related_name="inquiries",
+        blank=True,
+        null=True,
+    )
+    full_name = models.CharField(max_length=150)
+    phone_number = models.CharField(max_length=30)
+    email = models.EmailField(blank=True)
+    preferred_date = models.DateField(blank=True, null=True)
+    message = models.TextField(blank=True)
+    status = models.CharField(
+        max_length=20,
+        choices=STATUS_CHOICES,
+        default="NEW",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
